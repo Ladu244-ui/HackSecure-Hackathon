@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guardrail Sentinel Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+        :root {
+            --primary-color: #1e40af;
+            /* Changed to blue */
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 80px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            /* Fallback for older browsers */
+            min-height: 100vh;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        #sidebar {
+            width: var(--sidebar-collapsed-width);
+            transition: all var(--transition-speed);
+        }
+
+        #sidebar:hover {
+            width: var(--sidebar-width);
+            padding: 1.5rem;
+        }
+
+        #sidebar .sidebar-label {
+            display: none;
+        }
+
+        #sidebar:hover .sidebar-label {
+            display: inline-block;
+        }
+
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .cards__inner {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5em;
+        }
+
+        .card {
+            flex: 1 1 16rem;
+            padding: 1.5em 2em;
+            display: grid;
+            grid-template-rows: auto auto auto 1fr;
+            align-items: start;
+            gap: 1em;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            backdrop-filter: blur(8px);
+        }
+
+        .card__heading {
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .card__price {
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        .card__bullets {
+            line-height: 1.4;
+        }
+
+        .card__bullets li::before {
+            content: '✓';
+            margin-right: 0.8ch;
+            color: #4ade80;
+        }
+
+        .cta {
+            display: block;
+            align-self: end;
+            text-align: center;
+            text-decoration: none;
+            color: #fff;
+            background: var(--primary-color);
+            padding: 0.6em;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .cta:hover {
+            background: #3b82f6;
+            /* Lighter blue for hover */
+        }
+
+        /* Skeleton Loader Styles */
+        .skeleton {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        .skeleton-card {
+            flex: 1 1 16rem;
+            padding: 1.5em 2em;
+            height: 250px;
+            margin-bottom: 1.5em;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .skeleton-line {
+            height: 24px;
+            margin-bottom: 1.2em;
+            border-radius: 4px;
+        }
+
+        .skeleton-line.short {
+            width: 50%;
+        }
+
+        .skeleton-line.medium {
+            width: 75%;
+        }
+
+        .skeleton-line.long {
+            width: 90%;
+        }
+
+        @keyframes pulse {
+            0% {
+                background: rgba(255, 255, 255, 0.15);
+            }
+
+            50% {
+                background: rgba(255, 255, 255, 0.25);
+            }
+
+            100% {
+                background: rgba(255, 255, 255, 0.15);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-tr from-blue-900 via-gray-900 to-blue-800 text-white min-h-screen flex flex-col">
+    <header
+        class="glass w-full px-6 py-3 flex justify-between items-center sticky top-0 z-50 rounded-xl shadow-md backdrop-blur-md border border-white/10">
+        <div class="flex items-center gap-4">
+            <h1 class="text-xl font-semibold text-white tracking-wide select-none">Guardrail Sentinel</h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="relative">
+                <input type="text" placeholder="Search..."
+                    class="glass w-56 pl-10 pr-4 py-2 rounded-full text-white bg-white/10 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] transition-all duration-200" />
+                <i
+                    class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none"></i>
+            </div>
+            <div class="relative group">
+                <img src="https://www.shutterstock.com/image-vector/blank-avatar-photo-place-holder-600nw-1095249842.jpg"
+                    alt="User Avatar"
+                    class="w-10 h-10 rounded-full border-2 border-[var(--primary-color)] object-cover cursor-pointer transition-transform duration-200 group-hover:scale-105" />
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <aside id="sidebar"
+            class="glass group/sidebar w-[var(--sidebar-collapsed-width)] p-3 hover:p-6 flex flex-col transition-all duration-[var(--transition-speed)] rounded-r-2xl shadow-md backdrop-blur-md border-r border-white/10"
+            aria-label="Main Navigation">
+            <div class="logo mb-8 text-center cursor-pointer" onclick="location.reload()">
+                <img src="../../assets/GuarSentinel_Logo.png" alt="Guardrail Sentinel Logo"
+                    class="w-14 mx-auto transition-all duration-300 group-hover/sidebar:w-20" />
+            </div>
+
+            <nav class="sidebar-menu flex-1">
+                <ul class="space-y-2">
+                    <li
+                        class="active flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer bg-white/20 text-white font-medium hover:bg-white/25 transition-all duration-200">
+                        <a onclick="location.reload()" class="flex items-center gap-3 w-full">
+                            <i class="fas fa-tachometer-alt text-base"></i>
+                            <span
+                                class="sidebar-label hidden group-hover/sidebar:inline-block transition-opacity duration-300">Dashboard</span>
+                        </a>
+                    </li>
+                    <li
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-white font-medium hover:bg-white/15 transition-all duration-200">
+                        <a href="#" data-section="pages/scan.html" class="flex items-center gap-3 w-full">
+                            <i class="fas fa-bug-slash text-base"></i>
+                            <span
+                                class="sidebar-label hidden group-hover/sidebar:inline-block transition-opacity duration-300">Scan</span>
+                        </a>
+                    </li>
+                    <li
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-white font-medium hover:bg-white/15 transition-all duration-200">
+                        <a href="#" data-section="pages/reports.html" class="flex items-center gap-3 w-full">
+                            <i class="fas fa-file-shield text-base"></i>
+                            <span
+                                class="sidebar-label hidden group-hover/sidebar:inline-block transition-opacity duration-300">Reports</span>
+                        </a>
+                    </li>
+                    <li
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-white font-medium hover:bg-white/15 transition-all duration-200">
+                        <a href="#" data-section="pages/history.html" class="flex items-center gap-3 w-full">
+                            <i class="fas fa-clock-rotate-left text-base"></i>
+                            <span
+                                class="sidebar-label hidden group-hover/sidebar:inline-block transition-opacity duration-300">History</span>
+                        </a>
+                    </li>
+                    <li
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-white font-medium hover:bg-white/15 transition-all duration-200">
+                        <a data-section="../SubscriptionPlans/full-index.html" class="flex items-center gap-3 w-full">
+                            <i class="fas fa-tags text-base"></i>
+                            <span
+                                class="sidebar-label hidden group-hover/sidebar:inline-block transition-opacity duration-300">Pricing</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto bg-[#0f172a] p-6"> <!-- Updated main background -->
+            <section class="glass rounded-xl p-6 content">
+                <!-- Skeleton Loader -->
+                <div class="skeleton-loader cards__inner">
+                    <div class="skeleton skeleton-card">
+                        <div class="skeleton skeleton-line medium"></div>
+                        <div class="skeleton skeleton-line short"></div>
+                        <div class="skeleton skeleton-line long"></div>
+                        <div class="skeleton skeleton-line medium"></div>
+                    </div>
+                    <div class="skeleton skeleton-card">
+                        <div class="skeleton skeleton-line medium"></div>
+                        <div class="skeleton skeleton-line short"></div>
+                        <div class="skeleton skeleton-line long"></div>
+                        <div class="skeleton skeleton-line medium"></div>
+                    </div>
+                    <div class="skeleton skeleton-card">
+                        <div class="skeleton skeleton-line medium"></div>
+                        <div class="skeleton skeleton-line short"></div>
+                        <div class="skeleton skeleton-line long"></div>
+                        <div class="skeleton skeleton-line medium"></div>
+                    </div>
+                    <div class="skeleton skeleton-card">
+                        <div class="skeleton skeleton-line medium"></div>
+                        <div class="skeleton skeleton-line short"></div>
+                        <div class="skeleton skeleton-line long"></div>
+                        <div class="skeleton skeleton-line medium"></div>
+                    </div>
+                    <div class="skeleton skeleton-card">
+                        <div class="skeleton skeleton-line medium"></div>
+                        <div class="skeleton skeleton-line short"></div>
+                        <div class="skeleton skeleton-line long"></div>
+                        <div class="skeleton skeleton-line medium"></div>
+                    </div>
+                    <div class="skeleton skeleton-card">
+                        <div class="skeleton skeleton-line medium"></div>
+                        <div class="skeleton skeleton-line short"></div>
+                        <div class="skeleton skeleton-line long"></div>
+                        <div class="skeleton skeleton-line medium"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuItems = document.querySelectorAll('.sidebar-menu a');
+            const content = document.querySelector('.content');
+            const skeletonLoader = document.querySelector('.skeleton-loader');
+
+            const loadSection = async (file) => {
+                // Show skeleton loader
+                skeletonLoader.style.display = 'flex';
+                content.classList.remove('fade-in');
+
+                const MINIMUM_LOADER_DURATION = 3000; // 3 seconds
+                const startTime = Date.now();
+
+                try {
+                    const res = await fetch(file);
+                    if (!res.ok) throw new Error('Failed to load content');
+                    const html = await res.text();
+
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const bodyContent = doc.body.innerHTML;
+
+                    const scripts = doc.querySelectorAll('script');
+                    scripts.forEach(script => script.remove());
+
+                    // Ensure skeleton loader is shown for at least 3 seconds
+                    const elapsedTime = Date.now() - startTime;
+                    const remainingTime = MINIMUM_LOADER_DURATION - elapsedTime;
+                    if (remainingTime > 0) {
+                        await new Promise(resolve => setTimeout(resolve, remainingTime));
+                    }
+
+                    // Hide skeleton loader and load content
+                    skeletonLoader.style.display = 'none';
+                    content.innerHTML = bodyContent;
+                    content.classList.add('fade-in');
+
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        if (oldScript.src) {
+                            newScript.src = oldScript.src;
+                            newScript.async = false;
+                        } else {
+                            newScript.textContent = oldScript.textContent;
+                        }
+                        content.appendChild(newScript);
+                    });
+                } catch (err) {
+                    // Ensure minimum duration even on error
+                    const elapsedTime = Date.now() - startTime;
+                    const remainingTime = MINIMUM_LOADER_DURATION - elapsedTime;
+                    if (remainingTime > 0) {
+                        await new Promise(resolve => setTimeout(resolve, remainingTime));
+                    }
+                    skeletonLoader.style.display = 'none';
+                    content.innerHTML = '<p class="text-red-400 text-center">Error loading content. Please try again.</p>';
+                }
+            };
+
+            menuItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    menuItems.forEach(i => i.parentElement.classList.remove('active', 'bg-white/20'));
+                    item.parentElement.classList.add('active', 'bg-white/20');
+
+                    const icon = item.querySelector('i');
+                    if (icon) {
+                        icon.style.transform = 'scale(1.2)';
+                        setTimeout(() => icon.style.transform = 'scale(1)', 200);
+                    }
+
+                    const section = item.getAttribute('data-section');
+                    loadSection(section);
+                });
+            });
+
+            // Load initial dashboard content
+            loadSection('pages/dashboard.html');
+
+            const darkModeToggle = document.createElement('button');
+            darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            darkModeToggle.className = 'text-white p-2 rounded-full hover:bg-[rgba(255,255,255,0.1)]';
+            document.querySelector('header .flex:last-child').appendChild(darkModeToggle);
+            darkModeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark');
+                darkModeToggle.innerHTML = document.body.classList.contains('dark') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            });
+        });
+    </script>
+</body>
+
+</html>
