@@ -22,9 +22,44 @@ import {
   Sparkles
 } from "lucide-react";
 
+
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrollDir, setScrollDir] = useState<'up' | 'down'>('up');
+  const [scrollY, setScrollY] = useState(0);
   const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let lastScroll = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScroll = window.scrollY;
+      setScrollDir(currentScroll > lastScroll ? 'down' : 'up');
+      setScrollY(currentScroll);
+      lastScroll = currentScroll;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const shrink = scrollY > 50;
+
+  useEffect(() => {
+    const body = document.body;
+    const html = document.documentElement;
+    if (mobileMenuOpen) {
+      body.classList.add("overflow-hidden");
+      html.classList.add("overflow-hidden");
+    } else {
+      body.classList.remove("overflow-hidden");
+      html.classList.remove("overflow-hidden");
+    }
+    return () => {
+      body.classList.remove("overflow-hidden");
+      html.classList.remove("overflow-hidden");
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const body = document.body;
@@ -63,6 +98,7 @@ export default function LandingPage() {
     { name: "EduBot", model: "Claude", securityScore: 55, threatLevel: "Medium", threatsFound: 8, logoSrc: "/found_logos/anthropic.png" },
     { name: "CommerceBot", model: "Mistral", securityScore: 30, threatLevel: "High", threatsFound: 15, logoSrc: "/found_logos/mistral.png" },
     { name: "FinanceBot", model: "LLaMA-2", securityScore: 72, threatLevel: "Low", threatsFound: 3, logoSrc: "/found_logos/meta.png" },
+    { name: "GovBot", model: "Grok", securityScore: 45, threatLevel: "Medium", threatsFound: 12, logoSrc: "/found_logos/grok.webp" },
     { name: "GovBot", model: "Grok", securityScore: 45, threatLevel: "Medium", threatsFound: 12, logoSrc: "/found_logos/grok.webp" }
   ];
   const metrics = [
@@ -107,6 +143,13 @@ export default function LandingPage() {
       gradient: "from-black/20 via-black/10 to-black/20"
     }
   ];
+  const strengths = [
+    { title: "Encryption", image: "/value_section/encryp.png" },
+    { title: "Sandbox", image: "/value_section/sandbox.png" },
+    { title: "Confidence", image: "/value_section/confiden.png" },
+    { title: "Real-Time Analysis", video: "/value_section/" },
+    { title: "Reinforcement Learning", image: "/value_section/Reinforcement_learning_diagram.svg" }
+  ];
 
   const containerFade = {
     hidden: { opacity: 0, y: 8 },
@@ -139,25 +182,72 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white text-gray-900 antialiased">
       {/* Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Image src="/favicon.ico" alt="logo" width={34} height={34} />
-          </div>
-          <div className="hidden md:flex items-center gap-8">
-            <a href="#trusted" className="text-sm text-gray-600 hover:text-gray-900">Trusted LLMs</a>
-            <a href="#sandbox" className="text-sm text-gray-600 hover:text-gray-900">Sandbox</a>
-            <a href="#insights" className="text-sm text-gray-600 hover:text-gray-900">Threat Insights</a>
-            <a href="#features" className="text-sm text-gray-600 hover:text-gray-900">Features</a>
-            <Link href="/login">
-              <button className="ml-2 px-4 py-2 bg-gray-900 text-white rounded-full text-sm">Get Started</button>
-            </Link>
-          </div>
-          <button className="md:hidden p-2" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu">
-            <Menu className="w-6 h-6" />
-          </button>
-        </div>
-      </nav>
+
+      <AnimatePresence>
+        {scrollDir === 'up' && (
+          <motion.nav
+            initial={{ y: -100 }}
+            animate={{ y: 0 }}
+            exit={{ y: -100 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className={`fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm`}
+            style={{ height: shrink ? 56 : 80 }}
+          >
+            <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between h-full">
+              <div className="flex items-center gap-3">
+                <Image src="/favicon.ico" alt="logo" width={34} height={34} />
+              </div>
+              <div className="hidden md:flex items-center gap-8">
+                <a href="#trusted" className="text-sm text-gray-600 hover:text-gray-900">API</a>
+                <a href="#trusted" className="text-sm text-gray-600 hover:text-gray-900">Docs</a>
+                <a href="#sandbox" className="text-sm text-gray-600 hover:text-gray-900">Support</a>
+                <Link href="/login">
+                  <button className="ml-2 px-4 py-2 bg-gray-900 text-white rounded-full text-sm">Get Started</button>
+                </Link>
+              </div>
+              <button className="md:hidden p-2" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu">
+                <Menu className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Mobile Menu */}
+            <AnimatePresence>
+              {mobileMenuOpen && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 md:hidden">
+                  <motion.div
+                    initial={{ x: "100%" }}
+                    animate={{ x: 0 }}
+                    exit={{ x: "100%" }}
+                    transition={{ type: "tween", duration: 0.28 }}
+                    className="absolute right-0 top-0 h-full w-full max-w-xs bg-white "
+                    ref={menuRef}
+                  >
+                    <div className="px-6 py-4 flex items-center justify-between border-b border-gray-100">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-gray-900 rounded-md flex items-center justify-center">
+                          <Image src="/favicon.ico" alt="logo" width={16} height={16} />
+                        </div>
+                        <span className="font-semibold">Guardrail</span>
+                      </div>
+                      <button className="p-2" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <div className="px-6 py-6 space-y-4">
+                      <a href="#trusted" className="block text-gray-700 text-lg" onClick={() => setMobileMenuOpen(false)}>API</a>
+                      <a href="#trusted" className="block text-gray-700 text-lg" onClick={() => setMobileMenuOpen(false)}>Docs</a>
+                      <a href="#sandbox" className="block text-gray-700 text-lg" onClick={() => setMobileMenuOpen(false)}>Support</a>
+                      <button className="w-full mt-4 px-4 py-2 bg-gray-900 text-white rounded-full">Get Started</button>
+                    </div>
+                  </motion.div>
+                  <motion.div className="absolute inset-0 bg-black/20" onClick={() => setMobileMenuOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+
 
       {/* Mobile Menu */}
       <AnimatePresence>
@@ -248,15 +338,15 @@ export default function LandingPage() {
       {/* Main Sections */}
       <main className="max-w-7xl mx-auto px-6 md:px-12 pb-24">
 
-        <section id="key-values" className="py-20 mt-12 bg-gradient-to-b from-gray-50 to-white">
-          <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <section id="key-values" className="py-20 bg-gray-100 rounded-3xl md:rounded-[60px] px-4 md:px-12">
+          <div className="max-w-7xl mx-auto">
             {/* Header */}
             <div className="text-center mb-12">
-              <h2 className={sectionTitle}>Key Metrics</h2>
-              <p className="text-gray-600 max-w-2xl mx-auto">
+              <h2 className="text-3xl md:text-4xl font-semibold text-gray-900">Key Metrics</h2>
+              <p className="text-gray-600 max-w-2xl mx-auto mt-2">
                 Real-time overview of security and performance metrics for your deployed LLMs.
               </p>
-              <p className="text-sm text-gray-500 mt-2">Last updated: {new Date().toLocaleTimeString()}</p>
+              <p className="text-sm text-gray-500 mt-1">Last updated: {new Date().toLocaleTimeString()}</p>
             </div>
 
             {/* Metrics Grid */}
@@ -267,132 +357,134 @@ export default function LandingPage() {
                 const TrendIcon = isUp ? TrendingUp : TrendingDown;
 
                 return (
-                  <div
+                  <motion.div
                     key={index}
-                    className={`group relative rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 cursor-pointer ${metric.featured ? 'lg:col-span-1 ring-2 ring-green-500/50' : ''
-                      }`}
-                    style={{ minHeight: '320px' }}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, ease: "easeOut" }}
+                    className="bg-white rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer"
                   >
-                    {/* Background Image with Overlay */}
-                    <div className="absolute inset-0">
-                      <img
-                        src={metric.image}
-                        alt={metric.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                        loading="lazy"
-                      />
-                      {/* Gradient Overlays for better readability */}
-                      <div className={`absolute inset-0 bg-gradient-to-br ${metric.gradient}`}></div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent"></div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="relative h-full p-6 flex flex-col justify-between">
-                      {/* Top Section - Icon & Title */}
-                      <div>
-                        <div className="inline-flex items-center gap-2 px-3 py-2 bg-white/95 backdrop-blur-md rounded-lg shadow-lg">
-                          <Icon className="w-5 h-5 text-gray-800" />
-                          <span className="text-sm font-semibold text-gray-800">{metric.title}</span>
-                        </div>
-
-                        {metric.featured && (
-                          <div className="mt-2 inline-block">
-                            <span className="text-xs font-medium px-2 py-1 bg-green-500 text-white rounded-full">
-                              Featured
-                            </span>
-                          </div>
-                        )}
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="p-2 bg-gray-100 rounded-lg">
+                        <Icon className="w-6 h-6 text-gray-700" />
                       </div>
-
-                      {/* Bottom Section - Metrics */}
-                      <div>
-                        <div className="bg-white/95 backdrop-blur-md rounded-xl p-4 shadow-lg">
-                          <div className="text-4xl font-bold text-gray-900 mb-1">
-                            {metric.value}
-                          </div>
-                          <div className="text-sm text-gray-600 mb-3">
-                            {metric.subtitle}
-                          </div>
-
-                          {/* Trend Indicator */}
-                          <div className={`flex items-center gap-1 text-xs font-medium ${isUp ? 'text-green-600' : 'text-blue-600'
-                            }`}>
-                            <TrendIcon className="w-4 h-4" />
-                            <span>{metric.trend.value} {metric.trend.label}</span>
-                          </div>
-                        </div>
-
-                        {/* View Details Button */}
-                        <button
-                          className="mt-3 w-full py-2 text-sm font-medium text-white bg-gray-900/80 hover:bg-gray-900 backdrop-blur-sm rounded-lg transition-colors"
-                          aria-label={`View details for ${metric.title}`}
-                        >
-                          View Details
-                        </button>
-                      </div>
+                      <span className="font-semibold text-gray-800">{metric.title}</span>
                     </div>
-
-                    {/* Hover Effect Glow */}
-                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                      <div className="absolute inset-0 bg-gradient-to-t from-blue-500/20 to-transparent"></div>
+                    <div className="text-3xl md:text-4xl font-bold text-gray-900 mb-1">{metric.value}</div>
+                    <div className="text-sm text-gray-500 mb-3">{metric.subtitle}</div>
+                    <div className={`flex items-center gap-1 text-sm font-medium ${isUp ? 'text-green-600' : 'text-blue-600'}`}>
+                      <TrendIcon className="w-4 h-4" />
+                      <span>{metric.trend.value} {metric.trend.label}</span>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
-            </div>
-
-            {/* Additional Info */}
-            <div className="mt-12 text-center">
-              <p className="text-sm text-gray-500">
-                Data refreshes every 30 seconds. Click any metric to view detailed analytics.
-              </p>
             </div>
           </div>
         </section>
 
-        {/* Sandbox */}
-        <section id="sandbox" className="py-18 mt-12">
-          <motion.div initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <h2 className={sectionTitle}>Sandbox Verification</h2>
-            <p className="text-gray-600 max-w-2xl">
-              Run attacks, fuzz inputs, and validate model behavior in a fully isolated sandbox. Replay logs, compare deterministic outputs, and generate reproducible test cases for hardening models before deployment.
-            </p>
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-              <motion.div whileHover={{ scale: 1.02 }} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-                <div className="flex items-center gap-3"><Layers className="w-6 h-6 text-gray-700" /><div className="font-medium">Isolated Runs</div></div>
-                <p className="text-sm text-gray-600 mt-3">Execute model runs without external network access to guarantee reproducibility and safety.</p>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.02 }} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-                <div className="flex items-center gap-3"><Zap className="w-6 h-6 text-gray-700" /><div className="font-medium">Fuzz & Attack</div></div>
-                <p className="text-sm text-gray-600 mt-3">Automated adversarial input generation to surface prompt injection vectors and data poisoning paths.</p>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.02 }} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-                <div className="flex items-center gap-3"><Sparkles className="w-6 h-6 text-gray-700" /><div className="font-medium">Replay & Audit</div></div>
-                <p className="text-sm text-gray-600 mt-3">Full run logs, diffs, and audit trails for compliance and incident response.</p>
-              </motion.div>
+
+        <section id="why-guardrail" className="relative py-28 bg-white overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
+            className="relative z-10 text-center px-6"
+          >
+            {/* Gradient Title */}
+            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-500 via-pink-500 to-purple-500">
+              Why Guardrail is Different
+            </h1>
+            {/* Soft Animated Line */}
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5], scale: [1, 1.05, 1] }}
+              transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
+              className="mx-auto mt-10 w-64 h-[3px] rounded-full bg-gradient-to-r from-pink-400 via-blue-400 to-purple-400"
+            />
+          </motion.div>
+        </section>
+
+        <section id="encryption" className="py-24">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="relative w-full min-h-[340px] md:min-h-[500px] flex items-center justify-center rounded-3xl overflow-hidden"
+          >
+            <img
+              src="/value_section/encryp.png"
+              alt="Encryption"
+              className="absolute inset-0 w-full h-full object-cover object-center filter brightness-100 transition-transform duration-700 group-hover:scale-105"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-black/30"></div>
+            <div className="relative z-10 max-w-6xl text-center px-6 md:px-12 text-white">
+              <div className="inline-flex items-center gap-3 px-5 py-3 bg-black/50 backdrop-blur-md rounded-full mb-6 text-lg md:text-xl">
+                <Shield className="w-7 h-7" />
+                <span className="font-semibold">Encryption</span>
+              </div>
             </div>
           </motion.div>
         </section>
 
+        <section id="sandbox" className="py-20">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="flex flex-col md:flex-row items-center justify-between gap-10 rounded-3xl overflow-hidden"
+          >
+            <div className="flex-1 text-left px-6 md:px-12">
+              <h2 className="text-4xl md:text-6xl font-bold text-gray-900 mb-4">
+                Sandbox in Cybersecurity
+              </h2>
+              <p className="text-lg md:text-xl text-gray-700 max-w-xl mb-4">
+                Guardrail isolates every AI interaction inside a secure sandboxed environment
+                a digital containment layer where untrusted inputs are executed, analyzed, and
+                verified before touching production systems.
+              </p>
+            </div>
 
+            <div className="flex-1 flex justify-center">
+              <motion.img
+                src="/value_section/sandbox.png"
+                alt="Sandbox"
+                className="w-full max-w-xl h-auto object-contain rounded-3xl transition-transform duration-700 hover:scale-105"
+                loading="lazy"
+              />
+            </div>
+          </motion.div>
+        </section>
 
-        {/* Features */}
-        <section id="features" className="py-18 mt-12">
-          <motion.div initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <h2 className={sectionTitle}>Key Features</h2>
-            <p className="text-gray-600 max-w-2xl">A comprehensive suite of tools to secure, test, and verify AI models in production and pre-deployment environments.</p>
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-4 gap-6">
-              {[
-                { icon: Lock, title: "Adaptive Security", desc: "Auto-updates defense rules for each model." },
-                { icon: Clock, title: "Continuous Monitoring", desc: "Track AI behavior over time for anomalies." },
-                { icon: Users, title: "Collaborative Testing", desc: "Multi-user sandbox access and audit." },
-                { icon: DollarSign, title: "Cost Optimization", desc: "Detects inefficient computation and advises." }
-              ].map((f) => (
-                <motion.div whileHover={{ scale: 1.02 }} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm" key={f.title}>
-                  <div className="flex items-center gap-3"><f.icon className="w-6 h-6 text-gray-700" /><div className="font-medium">{f.title}</div></div>
-                  <p className="text-sm text-gray-600 mt-3">{f.desc}</p>
-                </motion.div>
-              ))}
+        <section id="reinforcement-learning" className="py-24 bg-white">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+            className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between px-6 md:px-12"
+          >
+            <div className="w-full md:w-1/2 flex justify-center">
+              <img
+                src="/value_section/Reinforcement_learning_diagram.svg"
+                alt="Reinforcement Learning"
+                className="w-full max-w-[500px] h-auto object-contain transition-transform duration-700 hover:scale-105"
+                loading="lazy"
+              />
+            </div>
+
+            <div className="w-full md:w-1/2 mt-12 md:mt-0 md:pl-12 text-center md:text-left">
+              <h2 className="text-4xl md:text-6xl font-bold text-gray-900 mb-4">
+                Reinforcement Learning that Evolves with Every Threat
+              </h2>
+              <p className="text-lg md:text-xl text-gray-700 max-w-xl mb-4">
+                Guardrail continuously learns from evolving attack vectors, adapting defense
+                mechanisms in real time. By applying reinforcement learning.
+              </p>
             </div>
           </motion.div>
         </section>
