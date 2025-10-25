@@ -160,13 +160,7 @@
     line-height: 1.6;
   }
   /* Hide scrollbar but allow scroll */
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-  .scrollbar-hide {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-  }
+
 
   h1,
   h2,
