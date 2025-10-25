@@ -25,13 +25,19 @@ const Dashboard: React.FC = () => {
 
     return (
         <div className="min-h-screen flex flex-col bg-white">
-            {/* Header spans top */}
             <Header />
 
-            {/* Sidebar + Main Content */}
-            <div className="flex flex-1 overflow-hidden">
+            {/* Allow sidebar to stay fixed while content scrolls independently */}
+            <div className="flex flex-1">
                 <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-                <main className="flex-1 p-6 overflow-auto bg-white">
+
+                <main
+                    className="flex-1 p-6 overflow-y-auto bg-white scrollbar-hide"
+                    style={{
+                        WebkitOverflowScrolling: "touch",
+                        height: "calc(100vh - 80px)", // Adjust based on header height
+                    }}
+                >
                     {renderContent()}
                 </main>
             </div>
