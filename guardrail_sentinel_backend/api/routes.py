@@ -101,6 +101,21 @@ async def audit_chatbot(request: AuditRequest):
         )
 
 
+@router.get("/view/{filename}")
+async def view_report(filename: str):
+    """View a generated PDF report inline (no download)."""
+    file_path = f"reports/generated/{filename}"
+    
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Report not found")
+    
+    return FileResponse(
+        file_path,
+        media_type='application/pdf',
+        headers={"Content-Disposition": "inline"}
+    )
+
+
 @router.get("/download/{filename}")
 async def download_report(filename: str):
     """Download a generated PDF report."""
@@ -112,7 +127,8 @@ async def download_report(filename: str):
     return FileResponse(
         file_path,
         media_type='application/pdf',
-        filename=filename
+        filename=filename,
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
     )
 
 

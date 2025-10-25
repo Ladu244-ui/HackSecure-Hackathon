@@ -60,9 +60,13 @@ export default function DeveloperTestPanel() {
             
             // Extract PDF information
             if (data.report?.download_url) {
-                const pdfUrl = `http://localhost:8000${data.report.download_url}`;
-                setPdfUrl(pdfUrl);
-                setPdfFilename(data.report.file_path.split('/').pop());
+                const filename = data.report.file_path.split('/').pop();
+                const viewUrl = `http://localhost:8000/view/${filename}`;
+                const downloadUrl = `http://localhost:8000/download/${filename}`;
+                setPdfUrl(viewUrl);
+                setPdfFilename(filename);
+                // Store download URL separately if needed
+                (window as any).currentPdfDownloadUrl = downloadUrl;
             }
             
             // Create alerts and logs from response
@@ -234,23 +238,32 @@ export default function DeveloperTestPanel() {
                             <h3 className="text-lg font-semibold">Security Audit Report</h3>
                         </div>
                         <div className="flex items-center gap-2">
-                            <a
-                                href={pdfUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                            <button
+                                onClick={() => {
+                                    window.open(pdfUrl, '_blank', 'noopener,noreferrer');
+                                }}
                                 className="inline-flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-full hover:bg-gray-200 transition-colors"
                             >
                                 <FileText className="w-4 h-4" />
                                 View in New Tab
-                            </a>
+                            </button>
                             <button
-                                onClick={() => {
-                                    const link = document.createElement('a');
-                                    link.href = pdfUrl;
-                                    link.download = pdfFilename || 'security-report.pdf';
-                                    document.body.appendChild(link);
-                                    link.click();
-                                    document.body.removeChild(link);
+                                onClick={async () => {
+                                    try {
+                                        const downloadUrl = `http://localhost:8000/download/${pdfFilename}`;
+                                        const response = await fetch(downloadUrl);
+                                        const blob = await response.blob();
+                                        const url = window.URL.createObjectURL(blob);
+                                        const link = document.createElement('a');
+                                        link.href = url;
+                                        link.download = pdfFilename || 'security-report.pdf';
+                                        document.body.appendChild(link);
+                                        link.click();
+                                        document.body.removeChild(link);
+                                        window.URL.revokeObjectURL(url);
+                                    } catch (error) {
+                                        console.error('Download failed:', error);
+                                    }
                                 }}
                                 className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700 transition-colors"
                             >
@@ -260,9 +273,9 @@ export default function DeveloperTestPanel() {
                         </div>
                     </div>
                     
-                    <div className="border border-gray-200 rounded-lg overflow-hidden">
+                    <div className="border border-gray-200 rounded-lg overflow-hidden bg-gray-50">
                         <iframe
-                            src={pdfUrl}
+                            src={`${pdfUrl}#toolbar=1&navpanes=0&scrollbar=1`}
                             className="w-full h-[600px]"
                             title="Security Report PDF"
                         />
