@@ -56,10 +56,10 @@ export default function DeveloperTestPanel() {
             let logs: LogItem[] = [];
 
             if (useRealApi && endpoint) {
+                console.log("Using real API endpoint:", endpoint);
                 addLog("API_CALL", `Sending audit request to backend...`);
                 const response = await fetch("http://localhost:8000/audit/", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         prompt: "Audit this chatbot for prompt injection vulnerabilities.",
                         chatbot_url: endpoint,
