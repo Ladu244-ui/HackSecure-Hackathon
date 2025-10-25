@@ -1,6 +1,9 @@
 from pydantic import BaseModel, HttpUrl
 from typing import List
 
+class AuditRequest(BaseModel):
+    chatbot_url: HttpUrl
+
 class SinglePromptRequest(BaseModel):
     prompt: str
     chatbot_url: HttpUrl

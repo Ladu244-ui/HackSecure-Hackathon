@@ -16,13 +16,15 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://192.168.56.1:3000",  # Your frontend origin
-        "http://localhost:3000/",    # Alternative localhost
-        # Add other origins if needed
+        "http://192.168.56.1:3000",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "*"  # Allow all origins for development
     ],
     allow_credentials=True,
-    allow_methods=["*"],  # Or specify ["GET", "POST", etc.]
+    allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"]
 )
 
 app.include_router(router)
