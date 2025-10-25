@@ -3,8 +3,18 @@
 import React, { useRef } from "react";
 import { Download } from "lucide-react";
 
-type AlertItem = { id: string; severity: "critical" | "high" | "medium" | "low"; title: string; detail: string };
-type LogItem = { ts: string; step: string; note: string };
+type AlertItem = {
+    id: string;
+    severity: "critical" | "high" | "medium" | "low";
+    title: string;
+    detail: string;
+};
+
+type LogItem = {
+    ts: string;
+    step: string;
+    note: string;
+};
 
 interface TestReportProps {
     endpoint: string;
@@ -18,11 +28,20 @@ interface TestReportProps {
     logs: LogItem[];
 }
 
-export default function TestReport({ endpoint, llm, appType, startedAt, finishedAt, riskScore, verdict, alerts, logs }: TestReportProps) {
+export default function TestReport({
+    endpoint,
+    llm,
+    appType,
+    startedAt,
+    finishedAt,
+    riskScore,
+    verdict,
+    alerts,
+    logs,
+}: TestReportProps) {
     const printableRef = useRef<HTMLDivElement | null>(null);
 
     const downloadPdf = () => {
-        // Simple print-to-PDF fallback that opens a new window with report HTML.
         const content = printableRef.current?.innerHTML ?? "";
         const w = window.open("", "_blank", "toolbar=0,location=0,menubar=0");
         if (!w) {
@@ -35,8 +54,7 @@ export default function TestReport({ endpoint, llm, appType, startedAt, finished
           <title>Guardrail Test Report</title>
           <style>
             body { font-family: Arial, Helvetica, sans-serif; color: #111; padding: 24px; }
-            h1,h2,h3 { color: #111; margin: 0 0 8px 0; }
-            .meta { margin-bottom: 12px; }
+            h1,h2,h3,h4 { color: #111; margin: 0 0 8px 0; }
             .badge { display:inline-block; padding:6px 10px; border-radius:6px; background:#eee; margin-right:8px; }
             table { width:100%; border-collapse: collapse; margin-top:12px }
             th,td { padding:8px; border:1px solid #ddd; text-align:left; font-size:13px }
@@ -44,9 +62,7 @@ export default function TestReport({ endpoint, llm, appType, startedAt, finished
         </head>
         <body>
           ${content}
-          <script>
-            setTimeout(() => { window.print(); }, 200);
-          </script>
+          <script>setTimeout(() => { window.print(); }, 200);</script>
         </body>
       </html>
     `);
@@ -55,38 +71,61 @@ export default function TestReport({ endpoint, llm, appType, startedAt, finished
 
     return (
         <div className="space-y-6">
+            {/* Header with Download Button */}
             <div className="flex items-center justify-between gap-4">
                 <div>
                     <h2 className="text-2xl font-semibold">Test Summary</h2>
-                    <p className="text-sm text-gray-600">Endpoint checked: <span className="font-mono">{endpoint}</span></p>
+                    <p className="text-sm text-gray-600">
+                        Endpoint checked: <span className="font-mono">{endpoint}</span>
+                    </p>
                 </div>
-                <div className="flex items-center gap-3">
-                    <button onClick={downloadPdf} className="inline-flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg hover:bg-gray-200">
-                        <Download className="w-4 h-4" /> Download PDF
-                    </button>
-                </div>
+                <button
+                    onClick={downloadPdf}
+                    className="inline-flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg hover:bg-gray-200"
+                >
+                    <Download className="w-4 h-4" /> Download PDF
+                </button>
             </div>
 
-            <div ref={printableRef} className="prose max-w-none bg-white p-6 rounded-lg border border-gray-100">
+            {/* Printable Report */}
+            <div
+                ref={printableRef}
+                className="prose max-w-none bg-white p-6 rounded-lg border border-gray-100"
+            >
                 <h3>Guardrail Sentinel — Test Report</h3>
-                <div className="meta">
-                    <div><strong>Endpoint:</strong> {endpoint}</div>
-                    <div><strong>LLM:</strong> {llm} — <strong>App Type:</strong> {appType}</div>
-                    <div><strong>Started:</strong> {startedAt} — <strong>Finished:</strong> {finishedAt}</div>
-                    <div style={{ marginTop: 8 }}>
+
+                {/* Meta Information */}
+                <div className="space-y-1 mb-4">
+                    <div>
+                        <strong>Endpoint:</strong> {endpoint}
+                    </div>
+                    <div>
+                        <strong>LLM:</strong> {llm} — <strong>App Type:</strong> {appType}
+                    </div>
+                    <div>
+                        <strong>Started:</strong> {startedAt} — <strong>Finished:</strong> {finishedAt}
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-2">
                         <span className="badge">Risk Score: {riskScore}%</span>
                         <span className="badge">Verdict: {verdict}</span>
                     </div>
                 </div>
 
+                {/* Alerts Table */}
                 <h4>Alerts</h4>
                 {alerts.length === 0 ? (
                     <p className="text-sm text-gray-600">No alerts detected.</p>
                 ) : (
-                    <table>
-                        <thead><tr><th>Severity</th><th>Title</th><th>Detail</th></tr></thead>
+                    <table className="w-full">
+                        <thead>
+                            <tr>
+                                <th>Severity</th>
+                                <th>Title</th>
+                                <th>Detail</th>
+                            </tr>
+                        </thead>
                         <tbody>
-                            {alerts.map(a => (
+                            {alerts.map((a) => (
                                 <tr key={a.id}>
                                     <td>{a.severity}</td>
                                     <td>{a.title}</td>
@@ -97,9 +136,16 @@ export default function TestReport({ endpoint, llm, appType, startedAt, finished
                     </table>
                 )}
 
-                <h4 style={{ marginTop: 12 }}>Operation Logs</h4>
-                <table>
-                    <thead><tr><th>Timestamp</th><th>Step</th><th>Note</th></tr></thead>
+                {/* Logs Table */}
+                <h4 className="mt-4">Operation Logs</h4>
+                <table className="w-full">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Step</th>
+                            <th>Note</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         {logs.map((l, i) => (
                             <tr key={i}>
@@ -111,9 +157,13 @@ export default function TestReport({ endpoint, llm, appType, startedAt, finished
                     </tbody>
                 </table>
 
-                <div style={{ marginTop: 16 }}>
+                {/* Notes */}
+                <div className="mt-4">
                     <strong>Notes:</strong>
-                    <p className="text-sm text-gray-600">This report was generated by Guardrail Sentinel. Use findings to improve guardrail rules, retrain classifiers, or block problematic prompts at the middleware layer.</p>
+                    <p className="text-sm text-gray-600">
+                        This report was generated by Guardrail Sentinel. Use findings to improve guardrail rules,
+                        retrain classifiers, or block problematic prompts at the middleware layer.
+                    </p>
                 </div>
             </div>
         </div>
