@@ -7,11 +7,11 @@ import CentralizedProtection from "@/components/sections/centralized-protection"
 import PurposeBuilt from "@/components/sections/purpose-built";
 import FinalCtaSection from "@/components/sections/final-cta";
 
-const PRIMARY_COLOR = '#e02f2fff'; // Red accent
-const BACKGROUND_COLOR = '#000000'; // Black background
-const TEXT_COLOR = '#FFFFFF'; // White text
+export default function AppPage() {
+  const PRIMARY_COLOR = '#e02f2fff';
+  const BACKGROUND_COLOR = '#000000';
+  const TEXT_COLOR = '#FFFFFF';
 
-export default function App() {
   return (
     <div style={{ fontFamily: 'sans-serif', backgroundColor: BACKGROUND_COLOR, color: TEXT_COLOR }}>
       <Navigation primaryColor={PRIMARY_COLOR} />
@@ -28,11 +28,13 @@ export default function App() {
         accentColor={PRIMARY_COLOR}
         textColor={TEXT_COLOR}
       />
+
       <PurposeBuilt
         primaryColor={BACKGROUND_COLOR}
         accentColor={PRIMARY_COLOR}
         textColor={TEXT_COLOR}
       />
+
       <FinalCtaSection
         primaryColor={BACKGROUND_COLOR}
         accentColor={PRIMARY_COLOR}
