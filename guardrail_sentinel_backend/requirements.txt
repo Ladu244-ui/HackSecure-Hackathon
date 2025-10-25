@@ -8,7 +8,7 @@ distro==1.9.0
 faiss-cpu==1.11.0
 fastapi==0.104.1
 filelock==3.18.0
-fsspec==2025.5.1
+fsspec==2025.9.0
 fpdf2==2.7.8
 grpcio==1.67.1
 h11==0.16.0
