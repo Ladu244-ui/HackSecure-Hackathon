@@ -197,7 +197,7 @@ export default function DeveloperTestPanel() {
                             onChange={(e) => setAppType(e.target.value)}
                             className="w-full border border-gray-200 rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-gray-300"
                         >
-                            <option>Education</option>
+                            <option>Educations</option>
                             <option>Healthcare</option>
                             <option>Commerce</option>
                             <option>Government</option>
