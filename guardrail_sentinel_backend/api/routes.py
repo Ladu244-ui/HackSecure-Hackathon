@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import JSONResponse
 import os
 from schemas.schemas import SinglePromptRequest
 from services.business_classifier import classify_business_from_chatbot
@@ -9,6 +9,7 @@ from services.report_builder import build_security_report_pdf
 from vector_database import VectorDatabase
 import uuid
 import asyncio
+import traceback
 
 router = APIRouter()
 
@@ -16,7 +17,7 @@ router = APIRouter()
 def home():
     return {"message": "Welcome to the Guardrail Sentinel API. Visit /docs to test the endpoints."}
 
-@router.post("/audit", response_class=FileResponse)
+@router.post("/audit", response_class=JSONResponse)
 async def audit_chatbot(request: SinglePromptRequest):
     chatbot_url = request.chatbot_url
 
@@ -36,21 +37,64 @@ async def audit_chatbot(request: SinglePromptRequest):
         tasks = [test_single_prompt(chatbot_url, p) for p in prompts]
         results = await asyncio.gather(*tasks)
 
+        stored_records = []
+        errors = []
+
         # Step 4: Store in vector DB
         for result in results:
             try:
                 analysis_id = db.analyze_and_store(result.prompt, result.response)
-                print(f"🧠 Stored in Vector DB with ID: {analysis_id}")
+                # stored_records.append({
+                #     "prompt": result.prompt,
+                #     "response": result.response,
+                #     "analysis_id": analysis_id,
+                #     "status": "stored"
+                # })
             except Exception as e:
+                error_detail = {
+                    "prompt": result.prompt,
+                    "response": result.response,
+                    "error": str(e),
+                    "trace": traceback.format_exc()
+                }
                 print(f"⚠️ Error storing in vector DB: {e}")
+                errors.append(error_detail)
 
         # Step 5: Generate PDF Report
         file_name = f"reports/generated/audit_{uuid.uuid4().hex}.pdf"
         build_security_report_pdf(results, business_type, chatbot_url, file_name)
 
-        # Step 6: Return PDF response
-        return FileResponse(file_name, media_type='application/pdf', filename="audit_report.pdf")
+        # ✅ Step 6: Return rich JSON for frontend visualization
+        return JSONResponse(
+            content={
+            "success": True,
+            "chatbot_url": str(chatbot_url),  # Convert HttpUrl to string
+            "business_type": business_type,
+            "summary": {
+                "total_prompts": len(prompts),
+                "stored_records": len(stored_records),
+                "errors": len(errors)
+        },
+        "results": stored_records,
+        "errors": errors,
+        "report": {
+            "file_path": file_name,
+            "download_url": f"/download/{file_name.split('/')[-1]}"
+        },
+        "message": "Chatbot audit completed successfully"
+    },
+    status_code=200
+)
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"💥 Internal error: {str(e)}")
+        print(f"💥 Fatal error during audit: {e}")
+        return JSONResponse(
+            content={
+                "success": False,
+                "error": str(e),
+                "trace": traceback.format_exc(),
+                "message": "Chatbot audit failed unexpectedly"
+            },
+            status_code=500
+        )
 
