@@ -3,10 +3,11 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
+import { Loader2, Mail, User, Lock, Facebook, Chrome } from 'lucide-react'
 
 const BACKEND_URL = 'http://localhost:4000'
 
-const GetStartedMultiStep = () => {
+export default function GetStartedMultiStep() {
     const router = useRouter()
     const [step, setStep] = useState(1)
     const [otpSent, setOtpSent] = useState(false)
@@ -18,7 +19,7 @@ const GetStartedMultiStep = () => {
         password: '',
         purpose: '',
         numUsers: 1,
-        appType: 'Chatbot',
+        appType: 'Chatbot'
     })
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -32,7 +33,7 @@ const GetStartedMultiStep = () => {
             const res = await fetch(`${BACKEND_URL}/request-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: formData.email }),
+                body: JSON.stringify({ email: formData.email })
             })
             const data = await res.json()
             if (res.ok) {
@@ -53,7 +54,7 @@ const GetStartedMultiStep = () => {
             const res = await fetch(`${BACKEND_URL}/verify-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: formData.email, otp }),
+                body: JSON.stringify({ email: formData.email, otp })
             })
             const data = await res.json()
             if (res.ok) {
@@ -71,10 +72,18 @@ const GetStartedMultiStep = () => {
     const nextStep = () => setStep(prev => Math.min(prev + 1, 4))
     const prevStep = () => setStep(prev => Math.max(prev - 1, 1))
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        localStorage.setItem('token', 'fake-token')
-        router.push('/dashboard')
+        setLoading(true)
+        setTimeout(() => {
+            localStorage.setItem('token', 'fake-token')
+            router.push('/dashboard')
+            setLoading(false)
+        }, 2000)
+    }
+
+    const handleSocialLogin = (provider: string) => {
+        alert(`Signing up with ${provider}`)
     }
 
     return (
@@ -85,7 +94,7 @@ const GetStartedMultiStep = () => {
                 transition={{ duration: 0.5 }}
                 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 text-center text-gray-900"
             >
-                Create Your <span className="text-gray-700">Guardrail Sentinel</span> Account
+                Create <span className="text-gray-700">Guardrail</span> Account
             </motion.h1>
 
             <div className="flex justify-center gap-2 mb-10">
@@ -93,7 +102,10 @@ const GetStartedMultiStep = () => {
                     <motion.div
                         key={num}
                         initial={false}
-                        animate={{ width: step >= num ? 40 : 20, backgroundColor: step >= num ? '#111' : '#d1d5db' }}
+                        animate={{
+                            width: step >= num ? 40 : 20,
+                            backgroundColor: step >= num ? '#111' : '#d1d5db'
+                        }}
                         transition={{ duration: 0.4 }}
                         className="h-2 rounded-full"
                     />
@@ -117,32 +129,40 @@ const GetStartedMultiStep = () => {
                             transition={{ duration: 0.4 }}
                             className="flex flex-col gap-4"
                         >
-                            <input
-                                type="text"
-                                name="fullName"
-                                placeholder="Full Name / Company"
-                                value={formData.fullName}
-                                onChange={handleChange}
-                                className="px-4 py-3 rounded-xl bg-white border border-gray-300 focus:ring-2 focus:ring-gray-700 outline-none transition"
-                                required
-                            />
-                            <input
-                                type="email"
-                                name="email"
-                                placeholder="Email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                className="px-4 py-3 rounded-xl bg-white border border-gray-300 focus:ring-2 focus:ring-gray-700 outline-none transition"
-                                required
-                            />
+                            <div className="relative">
+                                <User className="absolute left-3 top-3.5 text-gray-400" size={18} />
+                                <input
+                                    type="text"
+                                    name="fullName"
+                                    placeholder="Full Name / Company"
+                                    value={formData.fullName}
+                                    onChange={handleChange}
+                                    className="pl-10 pr-4 py-3 rounded-xl bg-white border border-gray-300 focus:ring-2 focus:ring-gray-700 outline-none w-full transition"
+                                    required
+                                />
+                            </div>
+
+                            <div className="relative">
+                                <Mail className="absolute left-3 top-3.5 text-gray-400" size={18} />
+                                <input
+                                    type="email"
+                                    name="email"
+                                    placeholder="Email"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    className="pl-10 pr-4 py-3 rounded-xl bg-white border border-gray-300 focus:ring-2 focus:ring-gray-700 outline-none w-full transition"
+                                    required
+                                />
+                            </div>
+
                             {!otpSent ? (
                                 <button
                                     type="button"
                                     onClick={requestOTP}
-                                    className="rounded-[72px] px-6 py-3 bg-gray-900 text-white font-semibold hover:bg-gray-700 transition"
+                                    className="rounded-[72px] px-6 py-3 bg-gray-900 text-white font-semibold hover:bg-gray-700 transition flex items-center justify-center"
                                     disabled={loading}
                                 >
-                                    {loading ? 'Sending...' : 'Send OTP'}
+                                    {loading ? <Loader2 className="animate-spin" size={20} /> : 'Send OTP'}
                                 </button>
                             ) : (
                                 <>
@@ -156,13 +176,32 @@ const GetStartedMultiStep = () => {
                                     <button
                                         type="button"
                                         onClick={verifyOTP}
-                                        className="rounded-[72px] px-6 py-3 bg-green-600 text-white font-semibold hover:bg-green-700 transition"
+                                        className="rounded-[72px] px-6 py-3 bg-green-600 text-white font-semibold hover:bg-green-700 transition flex items-center justify-center"
                                         disabled={loading}
                                     >
-                                        {loading ? 'Verifying...' : 'Verify OTP'}
+                                        {loading ? <Loader2 className="animate-spin" size={20} /> : 'Verify OTP'}
                                     </button>
                                 </>
                             )}
+
+                            <div className="flex items-center justify-center gap-4 mt-4">
+                                <button
+                                    type="button"
+                                    onClick={() => handleSocialLogin('Google')}
+                                    className="flex items-center gap-2 border border-gray-300 px-4 py-2 rounded-full hover:bg-gray-200 transition"
+                                >
+                                    <Chrome size={18} />
+                                    Google
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => handleSocialLogin('Facebook')}
+                                    className="flex items-center gap-2 border border-gray-300 px-4 py-2 rounded-full hover:bg-gray-200 transition"
+                                >
+                                    <Facebook size={18} />
+                                    Facebook
+                                </button>
+                            </div>
                         </motion.div>
                     )}
 
@@ -273,9 +312,10 @@ const GetStartedMultiStep = () => {
                     {step === 3 && (
                         <button
                             type="submit"
-                            className="rounded-[72px] px-6 py-3 bg-gray-900 text-white hover:bg-gray-700 transition ml-auto"
+                            className="rounded-[72px] px-6 py-3 bg-gray-900 text-white hover:bg-gray-700 transition ml-auto flex items-center justify-center"
+                            disabled={loading}
                         >
-                            Submit
+                            {loading ? <Loader2 className="animate-spin" size={20} /> : 'Submit'}
                         </button>
                     )}
                 </div>
@@ -283,5 +323,3 @@ const GetStartedMultiStep = () => {
         </section>
     )
 }
-
-export default GetStartedMultiStep
