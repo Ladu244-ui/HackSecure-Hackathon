@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BarChart, Logs, Settings, ChevronLeft, ChevronRight } from "lucide-react";
+import { BarChart, Logs, Settings } from "lucide-react";
 
 interface SidebarProps {
     activeTab: string;
@@ -9,7 +9,7 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
-    const [collapsed, setCollapsed] = useState(false);
+    const [expanded, setExpanded] = useState(false);
 
     const buttons = [
         { name: "overview", label: "Overview", icon: BarChart },
@@ -19,38 +19,34 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
 
     return (
         <aside
-            className={`bg-gray-50 p-4 border-r border-gray-200 flex flex-col transition-all ${collapsed ? "w-20" : "w-72"
+            className={`bg-white flex flex-col gap-3 p-4 transition-all duration-300 ${expanded ? "w-72" : "w-20"
                 }`}
+            onMouseEnter={() => setExpanded(true)}
+            onMouseLeave={() => setExpanded(false)}
         >
-            <div className="flex items-center justify-between mb-6 px-2">
-                {!collapsed && <h1 className="text-2xl font-semibold text-black">Dashboard</h1>}
-                <button
-                    onClick={() => setCollapsed(!collapsed)}
-                    className="p-1 rounded hover:bg-gray-200 transition-all"
-                >
-                    {collapsed ? <ChevronRight className="w-5 h-5 text-black" /> : <ChevronLeft className="w-5 h-5 text-black" />}
-                </button>
+            <div
+                className={`mb-6 transition-opacity duration-300 ${expanded ? "opacity-100" : "opacity-0"
+                    }`}
+            >
+                <h1 className="text-2xl font-semibold text-black">Dashboard</h1>
             </div>
 
-            <div className="flex flex-col gap-3">
-                {buttons.map((btn) => {
-                    const Icon = btn.icon;
-                    const isActive = activeTab === btn.name;
-                    return (
-                        <button
-                            key={btn.name}
-                            onClick={() => setActiveTab(btn.name)}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all ${isActive
-                                    ? "bg-black text-white shadow-lg"
-                                    : "bg-white text-gray-700 hover:bg-gray-100 shadow-sm"
-                                }`}
-                        >
-                            <Icon className="w-5 h-5" />
-                            {!collapsed && <span className="font-medium">{btn.label}</span>}
-                        </button>
-                    );
-                })}
-            </div>
+            {buttons.map((btn) => {
+                const Icon = btn.icon;
+                const isActive = activeTab === btn.name;
+
+                return (
+                    <button
+                        key={btn.name}
+                        onClick={() => setActiveTab(btn.name)}
+                        className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 ${expanded ? "justify-start" : "justify-center"
+                            } ${isActive ? "bg-black text-white shadow-lg" : "bg-white text-gray-700 hover:bg-gray-100 shadow-sm"}`}
+                    >
+                        <Icon className="w-5 h-5" />
+                        {expanded && <span className="font-medium">{btn.label}</span>}
+                    </button>
+                );
+            })}
         </aside>
     );
 };
