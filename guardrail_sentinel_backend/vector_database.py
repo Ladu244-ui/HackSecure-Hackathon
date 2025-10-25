@@ -28,6 +28,7 @@ from vulnerability_classifier import VulnerabilityClassifier
 from tag_generator import TagGenerator
 from similarity_analyzer import SimilarityAnalyzer
 from failure_analyzer import FailureAnalyzer
+from utils.encryption import EncryptionManager
 
 
 # Load environment variables from .env file
