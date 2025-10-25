@@ -1,117 +1,231 @@
-# 🛡️ Guardrail Sentinel  
-> “Guard the Gates of Your Language Model.”
+# Guardrail Sentinel
+
+“AI That Defends AI — Detect, Predict, and Prevent Prompt Injections.”
+
+[![Hackathon: Cybersecurity](https://img.shields.io/badge/Hackathon-Cybersecurity-blue.svg)]()
+[![Status](https://img.shields.io/badge/status-prototype-yellow.svg)]()
 
 ---
 
-## 📌 What is Guardrail Sentinel?
-
-**Guardrail Sentinel** is a next-generation AI security tool designed to detect **prompt injection vulnerabilities** in AI-powered systems (LLMs, chatbots, agents, etc.). Whether you're running a public-facing AI assistant or deploying private LLMs via API, Guardrail Sentinel offers **automated audits**, **guardrail enhancement suggestions**, and **ethical disclosures** to help you stay secure, compliant, and competitive.
-
-We're building this product on the **Trae IDE** platform — leveraging its full-stack speed, collaborative edge, and deployment flexibility for rapid innovation.
-
----
-
-## 🌟 Why Use Guardrail Sentinel?
-
-Prompt injection is one of the most **underestimated threats** to modern AI applications. Without proper safeguards, malicious prompts can hijack your AI agent, leak confidential data, or corrupt your output.
-
-With Guardrail Sentinel, you can:
-- 🧠 **Scan and classify** AI endpoints instantly
-- 🛠️ **Test guardrails** using simulated attacks
-- 📄 **Receive vulnerability reports** and auto-generated remediation advice
-- 🔔 **Subscribe to ongoing monitoring** and ethical notification workflows
-
----
-
-## ✨ Key Features
-
-### 🔍 Endpoint Discovery & Classification
-Submit any LLM/chatbot API endpoint. We’ll analyze and classify its model type and surface metadata for risk evaluation.
-
-### 🧨 Prompt Injection Testing Agent
-We simulate attacks using advanced prompt templates (logic bombs, DAN-style bypasses, and recursive queries).
-
-### 🧠 Weakness Analysis & Guardrail Suggestions
-Get AI-driven insights, clarity on model behavior under attack, and proactive advice for strengthening your model’s defenses.
-
-### 📄 Automated Reporting & Ethical Disclosure
-Generate shareable reports and use built-in templates for responsible disclosure to vendors or internal stakeholders.
-
-### 💼 Subscription-Based Access & Monitoring
-Sign up for continuous scans, email alerts, Slack bots, and role-based dashboards for your engineering or security teams.
+## Table of Contents
+- [Overview](#overview)
+- [Challenge Alignment](#challenge-alignment)
+- [Core Concept](#core-concept)
+- [Key Features](#key-features)
+- [Architecture Overview](#architecture-overview)
+- [Tech Stack](#tech-stack)
+- [Secure Architecture Highlights](#secure-architecture-highlights)
+- [Example ML Flow & Models](#example-ml-flow--models)
+- [Usage & Integration](#usage--integration)
+- [Deployment](#deployment)
+- [Real-World Use Cases](#real-world-use-cases)
+- [Hackathon Impact](#hackathon-impact)
+- [Next Steps / Roadmap](#next-steps--roadmap)
+- [Contributing](#contributing)
+- [License & Contact](#license--contact)
 
 ---
 
-## 🧰 Built on Cutting-Edge Tech
+## Overview
+Guardrail Sentinel is an AI-driven cybersecurity solution built to detect, classify, and mitigate prompt injection attacks in large language models (LLMs) and AI systems.
 
-| Layer          | Stack                                |
-|----------------|--------------------------------------|
-| 🔧 IDE         | [Trae IDE](https://trae.ai) – all-in-one full stack builder |
-| 🖥️ Frontend    | React.js + TailwindCSS               |
-| ⚙️ Backend     | FastAPI (Python) + Asyncio           |
-| 🤖 Cloud AI    | [Novita.ai](https://novita.ai) – LLM classification & intelligence |
-| 🧠 Vector DB   | [Zilliz / Milvus](https://zilliz.com) – semantic similarity search |
-| 🔐 Auth        | Firebase / Auth0 / JWT               |
-| ☁️ Deployment  | Vercel / Railway / Render            |
+Prompt injection is one of the fastest-growing threats in AI — attackers exploit model trust, manipulate responses, or extract confidential data. Guardrail Sentinel uses machine learning to identify malicious prompt patterns before they cause harm, turning reactive defense into proactive protection.
+
+Built during the Cybersecurity Hackathon in VS Code, the system embeds core CIAC principles and a secure multi-layered architecture to ensure trustworthy AI deployment.
 
 ---
 
-## 💼 Use Cases
+## Challenge Alignment
+- **Hackathon Track:** Adaptive Threat Intelligence: AI for Proactive Security  
+- **Focus Area:** Threat detection and prevention using AI/ML
 
-- ✅ AI developers validating their chatbot before launch
-- 🔐 Security teams scanning 3rd-party integrations
-- 🛡️ Enterprises adding guardrail compliance to GenAI tools
-- 🤝 Ethical hackers and researchers conducting responsible disclosures
-
----
-
-## 💡 The Guardrail Sentinel Advantage
-
-| Feature                       | Why It Matters                                      |
-|------------------------------|------------------------------------------------------|
-| **Automated AI Audits**      | Save time and uncover hidden vulnerabilities fast   |
-| **Ethical Disclosure Toolkit** | Stay compliant and responsible in your outreach    |
-| **Subscription Monitoring**  | Know when your model is vulnerable—before others do |
-| **Novita-Powered Reports**   | Understand results with clear, AI-written summaries |
-| **Built in Trae IDE**        | Rapid iteration, real-time teamwork, fast deployment|
+How Guardrail Sentinel maps to the objective:
+- Threat Detection — AI/ML identifies prompt injection attempts in real time
+- Data Privacy & Encryption — All scanned data encrypted (AES-256) and anonymized
+- AI in Cybersecurity — Uses NLP models for malicious intent recognition
+- Secure Architecture — Zero-trust data flow, RBAC, and secure model inference
 
 ---
 
-## 🛡️ Security & Ethics First
+## Core Concept
+"If AI can be attacked through language, then AI must defend through understanding."
 
-We believe in **responsible AI security**. That means:
-- 📝 Signed consent for endpoint scanning
-- 🔐 Secure API handling with encryption and obfuscation
-- 💌 Respectful, ethical disclosures to affected parties
+Guardrail Sentinel is a machine learning-powered firewall for language models, continuously monitoring prompts for malicious intent, data exfiltration patterns, and hidden attack payloads.
 
 ---
 
-## 💸 Pricing (Coming Soon)
+## Key Features
+1. AI-Powered Prompt Injection Detection
+   - Fine-tuned transformer models (BERT + GPT embeddings) classify prompts as:
+     - Safe
+     - Suspicious
+     - Malicious
+   - Detects: jailbreak attempts, recursive instructions, context leaks, hidden prompt layering.
 
-- **Free Tier**: Scan a single endpoint, basic vulnerability report
-- **Pro**: Scheduled scans, full guardrail analysis, exportable PDFs
-- **Agency/Enterprise**: Multi-client dashboards, Slack/Email alerts, audit logs
+2. Adaptive Threat Intelligence Engine
+   - Continuous training from attack logs and feedback loops
+   - Pattern clustering to discover evolving injection techniques
+   - Risk scoring with model confidence metrics
+
+3. Secure Guardrail Architecture
+   - Confidentiality: Encrypted input/output streams (AES-256 + HTTPS/TLS 1.3)
+   - Integrity: Prompt hashing and signature validation to prevent tampering
+   - Availability: Redundant scanning nodes and load balancing
+   - Compliance: GDPR-ready anonymization and audit trail logging
+
+4. Proactive Protection Mode
+   - Predictive ML models forecast likely injection strategies
+   - Auto-mitigation: prompt rewriting, sandbox blocking
+   - Middleware integration with LLM APIs (OpenAI, Anthropic, etc.)
+
+5. Ethical AI & Transparency
+   - Explainable decisions with “Why This Prompt Was Blocked” logs
+   - Responsible disclosure workflow for researchers
+   - Alignment with the NIST AI Risk Management Framework
 
 ---
 
-## 🧪 Built at Trae IDE: Zero Limits Hackathon
+## Architecture Overview
+A high-level flow:
 
-We’re building this in real-time during the **Trae IDE Hackathon**, pushing boundaries and shipping fast.
-
-We believe **AI security shouldn't be an afterthought**—it should be built-in, testable, and scalable. Guardrail Sentinel is here to make that vision real.
+           ┌───────────────────────────┐
+           │      User Prompt/API       │
+           └────────────┬──────────────┘
+                        │
+                        ▼
+              🔐 [Input Sanitizer Layer]
+                        │
+                        ▼
+          🧠 [AI Detection Engine (ML/NLP)]
+                 - Embedding models
+                 - Classifier (Safe/Threat)
+                        │
+                        ▼
+           🧩 [Adaptive Threat Intelligence]
+                 - Learning from new attacks
+                 - Pattern clustering
+                        │
+                        ▼
+              📊 [Reporting & Dashboard]
+                 - Alerts
+                 - Risk Scoring
+                 - Compliance Logs
 
 ---
 
-## 🚀 Want to Collaborate or Try it Out?
-
-We're actively testing with select partners and developers.  
-Interested in an early demo or integration?
-
-📬 **Email**: `hello@guardrailsentinel.ai`  
-🌍 **Site**: [Coming soon]  
-🔐 **Docs & API Access**: [Coming soon]  
+## Tech Stack
+- IDE: Visual Studio Code  
+- Frontend: React.js + TailwindCSS  
+- Backend: FastAPI (Python) + Asyncio  
+- AI/ML: PyTorch + Scikit-learn + HuggingFace Transformers  
+- Database: PostgreSQL + Milvus (vector search for similarity)  
+- Auth: JWT + Role-Based Access Control  
+- Deployment: Render / AWS EC2 / Docker  
+- Monitoring: ELK Stack (Elasticsearch + Kibana)
 
 ---
 
-> “Don’t wait for a jailbreak to hit the headlines. Scan it, catch it, fix it—with Guardrail Sentinel.”
+## Secure Architecture Highlights
+- Zero Trust Model — every API call verified
+- Encrypted Storage — no plaintext prompts/responses logged
+- Isolation Sandbox — injection testing without production risk
+- Audit Trails — cryptographically signed logs for compliance
 
+---
+
+## Example ML Flow & Models
+Data → Text Cleaning → Tokenization → Embedding → Classification → Alert → Retraining
+
+Models used:
+- bert-base-uncased for prompt understanding
+- Custom fine-tuned classifier trained on malicious prompt datasets
+- Reinforcement loop for continuous improvement and adaptation
+
+---
+
+## Usage & Integration
+
+Middleware pattern (conceptual) for integrating with LLM APIs:
+
+```python
+# Conceptual FastAPI middleware snippet
+from fastapi import FastAPI, Request, HTTPException
+from guardrail_sentinel.detector import PromptDetector
+
+app = FastAPI()
+detector = PromptDetector(model="path/to/finetuned-classifier")
+
+@app.post("/llm-proxy")
+async def llm_proxy(request: Request):
+    payload = await request.json()
+    prompt = payload.get("prompt", "")
+    result = detector.classify(prompt)
+    if result.label == "malicious":
+        # Block or rewrite
+        raise HTTPException(status_code=403, detail=result.explain())
+    elif result.label == "suspicious":
+        # Apply mitigation: rewrite, rate-limit, or sandbox
+        prompt = detector.rewrite(prompt)
+    # Forward to downstream LLM API
+    response = await forward_to_llm_api(prompt)
+    return response
+```
+
+Integration points:
+- Pre-inference middleware for third-party LLM calls
+- CI pipeline scanner for model release checks
+- Real-time endpoint protection as a gateway
+
+---
+
+## Deployment
+- Containerize services with Docker
+- Use Kubernetes or managed services for scalability (horizontal autoscaling for detection nodes)
+- Store vectors in Milvus; logs and metrics to ELK
+- Secrets and keys via secure secret management (AWS Secrets Manager, HashiCorp Vault)
+
+---
+
+## Real-World Use Cases
+- Developers testing AI assistants for prompt injection safety
+- Enterprises deploying LLMs with guardrail compliance
+- Researchers performing ethical red teaming
+- Security teams scanning public LLM endpoints
+
+---
+
+## Hackathon Impact
+- Innovation: First AI/ML system specialized in proactive prompt injection defense
+- Security: Implements end-to-end CIAC with explainable AI transparency
+- Practicality: Middleware design works across AI deployment pipelines
+- Scalability: Modular microservices, deployable across organizations
+
+---
+
+## Next Steps / Roadmap
+- Expand dataset with multilingual prompt injections
+- Integrate Reinforcement Learning (RLHF) for adaptive protection
+- Deploy cloud-based API scanner for real-time endpoint testing
+- Add Slack/Email notifications for live injection alerts
+- Improve UI/UX for incident triage and explainability dashboards
+
+---
+
+## Contributing
+We welcome contributions from developers, security researchers, and data scientists.
+
+Guidelines:
+- Open an issue describing the feature or bug
+- Fork > feature branch > PR with tests and documentation
+- Follow secure coding practices and responsible disclosure for new attack datasets
+
+---
+
+## License & Contact
+- License: (Add your license here, e.g., MIT)
+- Contact: Project maintainer / Hackathon team (add email or GitHub handle)
+
+---
+
+## Elevator Pitch
+“Guardrail Sentinel is the AI security firewall for AI itself — an intelligent shield that detects, predicts, and prevents prompt injections before they strike.”
