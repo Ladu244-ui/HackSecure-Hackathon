@@ -143,13 +143,7 @@ export default function LandingPage() {
       gradient: "from-black/20 via-black/10 to-black/20"
     }
   ];
-  const strengths = [
-    { title: "Encryption", image: "/value_section/encryp.png" },
-    { title: "Sandbox", image: "/value_section/sandbox.png" },
-    { title: "Confidence", image: "/value_section/confiden.png" },
-    { title: "Real-Time Analysis", video: "/value_section/" },
-    { title: "Reinforcement Learning", image: "/value_section/Reinforcement_learning_diagram.svg" }
-  ];
+
 
   const containerFade = {
     hidden: { opacity: 0, y: 8 },
@@ -412,15 +406,15 @@ export default function LandingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, ease: "easeOut" }}
-            className="relative w-full min-h-[340px] md:min-h-[500px] flex items-center justify-center rounded-3xl overflow-hidden"
+            className="relative w-full min-h-[390px] md:min-h-[440px] flex items-center justify-center rounded-3xl overflow-hidden bg-black"
           >
             <img
-              src="/value_section/encryp.png"
+              src="/encryp.jpg"
               alt="Encryption"
-              className="absolute inset-0 w-full h-full object-cover object-center filter brightness-100 transition-transform duration-700 group-hover:scale-105"
+              className="absolute inset-0 w-full h-full object-contain object-center transition-transform duration-700 bg-black"
               loading="lazy"
             />
-            <div className="absolute inset-0 bg-black/30"></div>
+            <div className="absolute inset-0 bg-black/40"></div>
             <div className="relative z-10 max-w-6xl text-center px-6 md:px-12 text-white">
               <div className="inline-flex items-center gap-3 px-5 py-3 bg-black/50 backdrop-blur-md rounded-full mb-6 text-lg md:text-xl">
                 <Shield className="w-7 h-7" />
@@ -429,6 +423,7 @@ export default function LandingPage() {
             </div>
           </motion.div>
         </section>
+
 
         <section id="sandbox" className="py-20">
           <motion.div
