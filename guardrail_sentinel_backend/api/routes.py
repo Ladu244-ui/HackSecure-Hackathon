@@ -1,6 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends, Header
 from fastapi.responses import JSONResponse
 import os
+from services import api_key_manager
+from schemas.schemas import SinglePromptRequest
 from schemas.schemas import SinglePromptRequest, AuditRequest
 from services.business_classifier import classify_business_from_chatbot
 from services.prompt_generator import generate_injection_prompts

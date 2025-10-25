@@ -33,17 +33,27 @@ export default function DeveloperTestPanel() {
         setTerminalLines([]);
         const start = new Date();
 
+        const addLog = (step: string, note: string) => {
+            setTerminalLines((prev) => [...prev, `[${new Date().toISOString()}] ${step}: ${note}`]);
+        };
+
         try {
-            console.log("Calling backend API at http://localhost:8000/audit");
-            const response = await fetch("http://localhost:8000/audit", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    chatbot_url: endpoint,
-                }),
-            });
+            addLog("INIT", "Starting Guardrail Sentinel audit sequence...");
+            await new Promise((r) => setTimeout(r, 600));
+
+            let alerts: AlertItem[] = [];
+            let logs: LogItem[] = [];
+
+            if (useRealApi && endpoint) {
+                addLog("API_CALL", `Sending audit request to backend...`);
+                const response = await fetch("http://localhost:8000/audit/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        prompt: "Audit this chatbot for prompt injection vulnerabilities.",
+                        chatbot_url: endpoint,
+                    }),
+                });
 
             if (!response.ok) {
                 throw new Error(`API error: ${response.status} ${response.statusText}`);
