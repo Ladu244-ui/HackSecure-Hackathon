@@ -282,13 +282,21 @@ export default function LandingPage() {
       {/* Hero */}
       <header className="pt-28 pb-16">
         <div className="max-w-6xl mx-auto px-6 md:px-12">
-          <motion.div initial="hidden" animate="show" variants={containerFade} className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <motion.div
+            initial="hidden"
+            animate="show"
+            variants={containerFade}
+            className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
+          >
             <motion.div variants={cardVariant} className="space-y-6">
               <div className="inline-flex items-center gap-3 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-sm">
                 <CheckCircle className="w-4 h-4 text-green-600" />
                 Trusted by top AI teams
               </div>
-              <motion.h1 variants={cardVariant} className="text-4xl md:text-5xl font-bold leading-tight text-gray-900">
+              <motion.h1
+                variants={cardVariant}
+                className="text-4xl md:text-5xl font-bold leading-tight text-gray-900"
+              >
                 AI That Protects AI Systems through{" "}
                 <span className={`${words[currentWord].color} transition-colors duration-500`}>
                   {words[currentWord].text}
@@ -298,36 +306,41 @@ export default function LandingPage() {
                 Guardrail continuously monitors deployed LLMs, runs sandboxed verification, surfaces threat insights, and enforces adaptive defenses.
               </motion.p>
               <motion.div variants={cardVariant} className="flex gap-4">
-                <a href="/sandbox" className="inline-flex items-center gap-2 px-5 py-3 bg-gray-900 text-white rounded-full text-sm">
+                <a
+                  href="/sandbox"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-gray-900 text-white rounded-full text-sm"
+                >
                   Launch Sandbox
                   <ChevronRight className="w-4 h-4" />
                 </a>
-                <a href="#trusted" className="inline-flex items-center gap-2 px-5 py-3 border border-gray-200 rounded-full text-sm text-gray-700">
+                <a
+                  href="#trusted"
+                  className="inline-flex items-center gap-2 px-5 py-3 border border-gray-200 rounded-full text-sm text-gray-700"
+                >
                   View Trusted LLMs
                 </a>
               </motion.div>
             </motion.div>
-            <motion.div variants={cardVariant} className="relative">
-              <motion.div className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-6 border border-gray-100 shadow" whileHover={{ scale: 1.01 }}>
-                <div className="grid grid-cols-2 gap-4">
-                  {llms.slice(0, 4).map((bot) => (
-                    <div key={bot.name} className="flex items-center gap-3 p-2 bg-white rounded-lg border border-gray-100">
-                      <div className="w-12 h-12 relative rounded-full overflow-hidden bg-gray-50 flex items-center justify-center">
-                        <Image src={bot.logoSrc} alt={bot.name} fill style={{ objectFit: "cover" }} sizes="48px" />
-                      </div>
-                      <div>
-                        <div className="font-medium text-gray-900">{bot.name}</div>
-                        <div className="text-xs text-gray-500">{bot.model}</div>
-                      </div>
-                      <div className="ml-auto text-sm font-semibold text-gray-800">{bot.securityScore}%</div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
+
+            <motion.div
+              variants={cardVariant}
+              className="relative flex items-center justify-center rounded-2xl overflow-hidden border border-gray-100 shadow"
+              whileHover={{ scale: 1.01 }}
+            >
+              <video
+                src="/Hero_video.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full object-cover rounded-2xl"
+              />
+              <div className="absolute inset-0 bg-black/20 rounded-2xl pointer-events-none"></div>
             </motion.div>
           </motion.div>
         </div>
       </header>
+
 
       {/* Main Sections */}
       <main className="max-w-7xl mx-auto px-6 md:px-12 pb-24">
