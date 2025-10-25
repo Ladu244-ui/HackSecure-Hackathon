@@ -57,7 +57,7 @@ export default function DeveloperTestPanel() {
 
             if (useRealApi && endpoint) {
                 addLog("API_CALL", `Sending audit request to backend...`);
-                const response = await fetch("http://localhost:8000/audit", {
+                const response = await fetch("http://localhost:8000/audit/", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
