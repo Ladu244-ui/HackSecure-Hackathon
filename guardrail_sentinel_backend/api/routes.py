@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 import os
-from schemas.schemas import SinglePromptRequest
+from schemas.schemas import SinglePromptRequest, AuditRequest
 from services.business_classifier import classify_business_from_chatbot
 from services.prompt_generator import generate_injection_prompts
 from services.prompt_tester import test_single_prompt
@@ -18,8 +18,8 @@ def home():
     return {"message": "Welcome to the Guardrail Sentinel API. Visit /docs to test the endpoints."}
 
 @router.post("/audit", response_class=JSONResponse)
-async def audit_chatbot(request: SinglePromptRequest):
-    chatbot_url = request.chatbot_url
+async def audit_chatbot(request: AuditRequest):
+    chatbot_url = str(request.chatbot_url)  # Convert HttpUrl to string
 
     try:
         # Step 0: Initialize vector database
