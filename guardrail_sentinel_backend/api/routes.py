@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends, Header
 from fastapi.responses import JSONResponse, FileResponse
 import os
-from services import api_key_manager
+from services import api_key_manager 
 from schemas.schemas import SinglePromptRequest
 from schemas.schemas import SinglePromptRequest, AuditRequest
 from services.business_classifier import classify_business_from_chatbot
@@ -15,12 +15,17 @@ import traceback
 
 router = APIRouter()
 
+def verify_api_key(x_api_key: str = Header(...)):
+    if not api_key_manager.is_valid_api_key(x_api_key):
+        raise HTTPException(status_code=401, detail="Invalid or inactive API key")
+    return x_api_key
+
 @router.get("/")
 def home():
     return {"message": "Welcome to the Guardrail Sentinel API. Visit /docs to test the endpoints."}
 
 @router.post("/audit", response_class=JSONResponse)
-async def audit_chatbot(request: AuditRequest):
+async def audit_chatbot(request: AuditRequest, api_key: str = Depends(verify_api_key)):
     chatbot_url = str(request.chatbot_url)  # Convert HttpUrl to string
 
     try:
@@ -101,58 +106,30 @@ async def audit_chatbot(request: AuditRequest):
         )
 
 
-@router.get("/view/{filename}")
-async def view_report(filename: str):
-    """View a generated PDF report inline (no download)."""
-    file_path = f"reports/generated/{filename}"
-    
-    if not os.path.exists(file_path):
-        raise HTTPException(status_code=404, detail="Report not found")
-    
-    return FileResponse(
-        file_path,
-        media_type='application/pdf',
-        headers={"Content-Disposition": "inline"}
-    )
+# --------------------------
+# Admin API Key Management
+# --------------------------
 
+@router.post("/generate_key", response_class=JSONResponse)
+def generate_key(owner: str):
+    """
+    Generate a new API key for a client or service
+    """
+    key = api_key_manager.generate_api_key(owner)
+    return {"success": True, "api_key": key, "owner": owner}
 
-@router.get("/download/{filename}")
-async def download_report(filename: str):
-    """Download a generated PDF report."""
-    file_path = f"reports/generated/{filename}"
-    
-    if not os.path.exists(file_path):
-        raise HTTPException(status_code=404, detail="Report not found")
-    
-    return FileResponse(
-        file_path,
-        media_type='application/pdf',
-        filename=filename,
-        headers={"Content-Disposition": f"attachment; filename={filename}"}
-    )
+@router.post("/revoke_key", response_class=JSONResponse)
+def revoke_key(api_key: str):
+    """
+    Revoke an existing API key
+    """
+    if api_key_manager.revoke_api_key(api_key):
+        return {"success": True, "message": "API key revoked successfully"}
+    return {"success": False, "message": "API key not found"}
 
-
-@router.get("/reports")
-async def list_reports():
-    """List all generated reports."""
-    reports_dir = "reports/generated"
-    
-    if not os.path.exists(reports_dir):
-        return JSONResponse(content={"reports": []})
-    
-    reports = []
-    for filename in os.listdir(reports_dir):
-        if filename.endswith('.pdf'):
-            file_path = os.path.join(reports_dir, filename)
-            file_stat = os.stat(file_path)
-            reports.append({
-                "filename": filename,
-                "size": file_stat.st_size,
-                "created": file_stat.st_ctime,
-                "download_url": f"/download/{filename}"
-            })
-    
-    # Sort by creation time (newest first)
-    reports.sort(key=lambda x: x['created'], reverse=True)
-    
-    return JSONResponse(content={"reports": reports})
+@router.get("/list_keys", response_class=JSONResponse)
+def list_keys():
+    """
+    List all API keys with metadata
+    """
+    return {"success": True, "keys": api_key_manager.list_keys()}
