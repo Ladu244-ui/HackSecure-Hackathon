@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import React, { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -130,7 +130,11 @@ export default function LandingPage() {
             <a href="#sandbox" className="text-sm text-gray-600 hover:text-gray-900">Sandbox</a>
             <a href="#insights" className="text-sm text-gray-600 hover:text-gray-900">Threat Insights</a>
             <a href="#features" className="text-sm text-gray-600 hover:text-gray-900">Features</a>
-            <button className="ml-2 px-4 py-2 bg-gray-900 text-white rounded-full text-sm">Get Started</button>
+            <Link href="/login">
+              <button className="ml-2 px-4 py-2 bg-gray-900 text-white rounded-full text-sm">
+                Get Started
+              </button>
+            </Link>
           </div>
 
           <button className="md:hidden p-2" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu">
