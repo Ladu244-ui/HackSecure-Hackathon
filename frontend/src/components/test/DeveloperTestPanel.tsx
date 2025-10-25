@@ -99,6 +99,7 @@ export default function DeveloperTestPanel() {
                             <option>GPT-4</option>
                             <option>GPT-4o</option>
                             <option>Claude</option>
+                            <option>Gemini</option>
                             <option>LLaMA-2</option>
                             <option>Internal (RAG)</option>
                         </select>
