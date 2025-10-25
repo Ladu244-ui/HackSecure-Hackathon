@@ -6,6 +6,7 @@ import Overview from "@/components/dashboard/Overview";
 import ChatbotTests from "@/components/dashboard/ChatbotTests";
 import Settings from "@/components/dashboard/Settings";
 import Header from "@/components/dashboard/Header";
+import ReportsList from "@/components/dashboard/ReportsList";
 
 const Dashboard: React.FC = () => {
     const [activeTab, setActiveTab] = useState("overview");
@@ -16,6 +17,8 @@ const Dashboard: React.FC = () => {
                 return <Overview />;
             case "tests":
                 return <ChatbotTests />;
+            case "reports":
+                return <ReportsList />;
             case "settings":
                 return <Settings />;
             default:

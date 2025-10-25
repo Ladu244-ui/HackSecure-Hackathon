@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BarChart, Logs, Settings } from "lucide-react";
+import { BarChart, Logs, Settings, FileText } from "lucide-react";
 
 interface SidebarProps {
     activeTab: string;
@@ -14,6 +14,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
     const buttons = [
         { name: "overview", label: "Overview", icon: BarChart },
         { name: "tests", label: "Chatbot Tests", icon: Logs },
+        { name: "reports", label: "Reports", icon: FileText },
         { name: "settings", label: "Settings", icon: Settings },
     ];
 

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Depends, Header
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 import os
 from services import api_key_manager
 from schemas.schemas import SinglePromptRequest
@@ -100,3 +100,43 @@ async def audit_chatbot(request: AuditRequest):
             status_code=500
         )
 
+
+@router.get("/download/{filename}")
+async def download_report(filename: str):
+    """Download a generated PDF report."""
+    file_path = f"reports/generated/{filename}"
+    
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Report not found")
+    
+    return FileResponse(
+        file_path,
+        media_type='application/pdf',
+        filename=filename
+    )
+
+
+@router.get("/reports")
+async def list_reports():
+    """List all generated reports."""
+    reports_dir = "reports/generated"
+    
+    if not os.path.exists(reports_dir):
+        return JSONResponse(content={"reports": []})
+    
+    reports = []
+    for filename in os.listdir(reports_dir):
+        if filename.endswith('.pdf'):
+            file_path = os.path.join(reports_dir, filename)
+            file_stat = os.stat(file_path)
+            reports.append({
+                "filename": filename,
+                "size": file_stat.st_size,
+                "created": file_stat.st_ctime,
+                "download_url": f"/download/{filename}"
+            })
+    
+    # Sort by creation time (newest first)
+    reports.sort(key=lambda x: x['created'], reverse=True)
+    
+    return JSONResponse(content={"reports": reports})

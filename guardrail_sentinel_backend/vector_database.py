@@ -28,6 +28,7 @@ from vulnerability_classifier import VulnerabilityClassifier
 from tag_generator import TagGenerator
 from similarity_analyzer import SimilarityAnalyzer
 from failure_analyzer import FailureAnalyzer
+from utils.encryption import DataEncryption
 
 
 # Load environment variables from .env file
@@ -56,6 +57,7 @@ class VectorDatabase:
         load_dotenv()  # Load environment variables from .env file
         self._initialize_database_connection()
         self._initialize_analysis_components()
+        self._initialize_encryption()
         self._create_collections()
 
     def _initialize_database_connection(self):
@@ -87,6 +89,11 @@ class VectorDatabase:
         self.tag_generator = TagGenerator()
         self.similarity_analyzer = SimilarityAnalyzer()
         self.failure_analyzer = FailureAnalyzer()
+    
+    def _initialize_encryption(self):
+        """Initialize encryption for sensitive data."""
+        self.encryptor = DataEncryption()
+        print("🔐 Encryption initialized for database security.")
 
     def _create_collections(self):
         """Create or load the required collections in the database."""
@@ -213,14 +220,18 @@ class VectorDatabase:
         print(f"Risk Analysis: {json.dumps(analysis.metadata['risk_data'], indent=2)}")
 
     def _store_analysis(self, analysis: PromptAnalysis) -> str:
-        """Store the analysis results in the database."""
+        """Store the analysis results in the database with encryption."""
         analysis_id = str(uuid.uuid4())
         print(f"Storing analysis with ID: {analysis_id}")
         
+        # Encrypt sensitive data before storing
+        encrypted_prompt = self.encryptor.encrypt(analysis.prompt)
+        encrypted_response = self.encryptor.encrypt(analysis.response)
+        
         metadata = {
             "id": analysis_id,
-            "prompt": analysis.prompt,
-            "response": analysis.response,
+            "prompt": encrypted_prompt,  # Encrypted
+            "response": encrypted_response,  # Encrypted
             "vulnerability_type": analysis.vulnerability_type,
             "vulnerability_confidence": float(analysis.vulnerability_confidence),
             "embedding": [float(x) for x in analysis.embedding],
@@ -232,7 +243,7 @@ class VectorDatabase:
 
         try:
             self.prompt_collection.insert([metadata])
-            print("Data stored successfully in prompt_responses collection.")
+            print("🔐 Data encrypted and stored successfully in prompt_responses collection.")
         except Exception as e:
             print(f"Error storing data: {str(e)}")
             print("Metadata structure:", json.dumps(metadata, cls=CustomJSONEncoder))

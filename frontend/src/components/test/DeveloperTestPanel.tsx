@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import TerminalLoader from "./TerminalLoader";
 import TestReport from "./TestReport";
-import { Play, Link as LinkIcon } from "lucide-react";
+import { Play, Download, FileText } from "lucide-react";
 
 type AlertItem = { id: string; severity: "critical" | "high" | "medium" | "low"; title: string; detail: string };
 type LogItem = { ts: string; step: string; note: string };
@@ -15,6 +15,8 @@ export default function DeveloperTestPanel() {
 
     const [running, setRunning] = useState(false);
     const [terminalLines, setTerminalLines] = useState<string[]>([]);
+    const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+    const [pdfFilename, setPdfFilename] = useState<string | null>(null);
     const [report, setReport] = useState<null | {
         startedAt: string;
         finishedAt: string;
@@ -26,6 +28,8 @@ export default function DeveloperTestPanel() {
 
     useEffect(() => {
         setReport(null);
+        setPdfUrl(null);
+        setPdfFilename(null);
     }, [endpoint, llm, appType]);
 
     const callRealApi = async () => {
@@ -33,50 +37,55 @@ export default function DeveloperTestPanel() {
         setTerminalLines([]);
         const start = new Date();
 
-        const addLog = (step: string, note: string) => {
-            setTerminalLines((prev) => [...prev, `[${new Date().toISOString()}] ${step}: ${note}`]);
-        };
-
         try {
-            addLog("INIT", "Starting Guardrail Sentinel audit sequence...");
-            await new Promise((r) => setTimeout(r, 600));
-
-            let alerts: AlertItem[] = [];
-            let logs: LogItem[] = [];
-
-            if (useRealApi && endpoint) {
-                addLog("API_CALL", `Sending audit request to backend...`);
-                const response = await fetch("http://localhost:8000/audit/", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        prompt: "Audit this chatbot for prompt injection vulnerabilities.",
-                        chatbot_url: endpoint,
-                    }),
-                });
+            console.log("Calling backend API at http://localhost:8000/audit");
+            const response = await fetch("http://localhost:8000/audit", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    chatbot_url: endpoint,
+                }),
+            });
 
             if (!response.ok) {
                 throw new Error(`API error: ${response.status} ${response.statusText}`);
             }
 
-            // The backend returns a PDF file, so we'll simulate the report for now
-            // In the future, you can parse the PDF or change backend to return JSON
+            const data = await response.json();
+            console.log("Backend response:", data);
+            
             const finished = new Date();
             
-            // For now, show success with minimal alerts
+            // Extract PDF information
+            if (data.report?.download_url) {
+                const pdfUrl = `http://localhost:8000${data.report.download_url}`;
+                setPdfUrl(pdfUrl);
+                setPdfFilename(data.report.file_path.split('/').pop());
+            }
+            
+            // Create alerts and logs from response
             const alerts: AlertItem[] = [
-                { id: "api-1", severity: "low", title: "API Test Completed", detail: "Backend processed the request successfully" }
+                { 
+                    id: "api-1", 
+                    severity: data.summary?.errors > 0 ? "high" : "low", 
+                    title: "API Test Completed", 
+                    detail: `Tested ${data.summary?.total_prompts || 0} prompts against ${data.chatbot_url}` 
+                }
             ];
+            
             const logs: LogItem[] = [
                 { ts: start.toISOString(), step: "API Call", note: "Sent request to backend" },
-                { ts: finished.toISOString(), step: "Response", note: "Received PDF report from backend" }
+                { ts: new Date().toISOString(), step: "Business Type", note: `Detected: ${data.business_type}` },
+                { ts: finished.toISOString(), step: "Response", note: `PDF report generated: ${data.report?.file_path}` }
             ];
 
             setReport({
                 startedAt: start.toISOString(),
                 finishedAt: finished.toISOString(),
-                riskScore: 25,
-                verdict: "Safe",
+                riskScore: data.summary?.errors > 0 ? 65 : 25,
+                verdict: data.summary?.errors > 0 ? "Warning" : "Safe",
                 alerts,
                 logs
             });
@@ -216,6 +225,50 @@ export default function DeveloperTestPanel() {
             </div>
 
             {running && <TerminalLoader onComplete={(lines) => setTerminalLines(lines)} />}
+
+            {pdfUrl && !running && (
+                <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-2">
+                            <FileText className="w-5 h-5 text-blue-600" />
+                            <h3 className="text-lg font-semibold">Security Audit Report</h3>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <a
+                                href={pdfUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-full hover:bg-gray-200 transition-colors"
+                            >
+                                <FileText className="w-4 h-4" />
+                                View in New Tab
+                            </a>
+                            <button
+                                onClick={() => {
+                                    const link = document.createElement('a');
+                                    link.href = pdfUrl;
+                                    link.download = pdfFilename || 'security-report.pdf';
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                }}
+                                className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700 transition-colors"
+                            >
+                                <Download className="w-4 h-4" />
+                                Download PDF
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div className="border border-gray-200 rounded-lg overflow-hidden">
+                        <iframe
+                            src={pdfUrl}
+                            className="w-full h-[600px]"
+                            title="Security Report PDF"
+                        />
+                    </div>
+                </div>
+            )}
 
             {report && !running && (
                 <TestReport
