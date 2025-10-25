@@ -76,7 +76,7 @@ export default function DeveloperTestPanel() {
                     <input
                         value={endpoint}
                         onChange={(e) => setEndpoint(e.target.value)}
-                        placeholder="https://api.your-chatbot.com/validate"
+                        placeholder="https://api.your-chatbot.com/chat"
                         className="flex-1 border border-gray-200 rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-gray-300"
                     />
                     <button
@@ -115,6 +115,7 @@ export default function DeveloperTestPanel() {
                             <option>Healthcare</option>
                             <option>Commerce</option>
                             <option>Government</option>
+                            <option>Technology</option>
                             <option>Other</option>
                         </select>
                     </div>
