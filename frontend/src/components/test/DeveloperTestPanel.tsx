@@ -150,9 +150,10 @@ export default function DeveloperTestPanel() {
     return (
         <div className="space-y-6 max-w-4xl mx-auto text-gray-800">
             <div className="p-8 rounded-3xl bg-white shadow-md">
-                <h2 className="text-2xl font-semibold mb-6 flex items-center gap-2">
-                    <Cpu className="w-6 h-6 text-gray-700" /> Guardrail Sentinel - Test Configuration
+                <h2 className="text-2xl font-semibold mb-6 flex items-center gap-2 text-gray-500">
+                    Test Configuration
                 </h2>
+
 
                 <div className="space-y-5">
                     <div className="flex items-center gap-3">
