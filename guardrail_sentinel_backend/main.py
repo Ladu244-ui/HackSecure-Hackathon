@@ -9,15 +9,15 @@ app = FastAPI(
     description="API for testing prompts against security guardrails",
     version="1.0.0",
     docs_url="/docs",   # will serve the interactive Swagger UI
-    redoc_url="/redoc"   # will serve the ReDoc documentation
+    # redoc_url="/redoc"   # will serve the ReDoc documentation
 )
 
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://127.0.0.1:5501",  # Your frontend origin
-        "http://localhost:5501",    # Alternative localhost
+        "http://192.168.56.1:3000",  # Your frontend origin
+        "http://localhost:3000/",    # Alternative localhost
         # Add other origins if needed
     ],
     allow_credentials=True,
