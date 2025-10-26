@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { Loader2, Mail, User, Lock, Facebook, Chrome } from 'lucide-react'
 
-const BACKEND_URL = 'http://localhost:4000'
+const BACKEND_URL = 'https://node-mail-seven.vercel.app'
 
 export default function GetStartedMultiStep() {
     const router = useRouter()
