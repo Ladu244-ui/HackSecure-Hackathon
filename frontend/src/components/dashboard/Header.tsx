@@ -51,7 +51,7 @@ const Header: React.FC = () => {
     }
 
     return (
-        <header className="relative w-full bg-white border-b border-gray-100 px-6 py-3 flex items-center justify-between shadow-sm">
+        <header className="relative w-full bg-white border-b px-6 py-3 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2">
                 <Image
                     src="/favicon.ico"

@@ -124,7 +124,6 @@ const AdvancedOverview = () => {
                 <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-200">
                     <div>
                         <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-                            <Shield className="w-8 h-8 text-red-600" strokeWidth={2.5} />
                             Prompt Security Command Center
                         </h1>
                         <p className="text-gray-500 font-medium mt-1">Real-time AI threat detection and mitigation</p>
