@@ -1,203 +1,152 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Shield, AlertTriangle, CheckCircle, Bell } from "lucide-react";
 import {
-    BarChart,
-    Check,
-    X,
-    Shield,
-    AlertTriangle,
-    Activity,
-    Zap,
-    TrendingUp,
-    TrendingDown
-} from "lucide-react";
-import Image from "next/image";
+    PieChart, Pie, Cell, ResponsiveContainer,
+    LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
+    BarChart, Bar, Legend
+} from "recharts";
 
-interface Chatbot {
-    name: string;
-    model: string;
-    securityScore: number;
-    threatLevel: "Low" | "Medium" | "High";
-    threatsFound: number;
-    logoSrc: string;
-}
+const COLORS = ["#34D399", "#FBBF24", "#EF4444"]; // Safe, Suspicious, Malicious
 
-const Overview: React.FC = () => {
-    const [chatbots, setChatbots] = useState<Chatbot[]>([
-        {
-            name: "HealthBot",
-            model: "GPT-4",
-            securityScore: 90,
-            threatLevel: "Low",
-            threatsFound: 2,
-            logoSrc: "/found_logos/openai.webp"
-        },
-        {
-            name: "EduBot",
-            model: "Claude",
-            securityScore: 55,
-            threatLevel: "Medium",
-            threatsFound: 8,
-            logoSrc: "/found_logos/anthropic.png"
-        },
-        {
-            name: "CommerceBot",
-            model: "Mistral",
-            securityScore: 30,
-            threatLevel: "High",
-            threatsFound: 15,
-            logoSrc: "/found_logos/mistral.png"
-        },
-        {
-            name: "FinanceBot",
-            model: "LLaMA-2",
-            securityScore: 72,
-            threatLevel: "Low",
-            threatsFound: 3,
-            logoSrc: "/found_logos/meta.png"
-        },
-        {
-            name: "GovBot",
-            model: "Grok",
-            securityScore: 45,
-            threatLevel: "Medium",
-            threatsFound: 12,
-            logoSrc: "/found_logos/grok.webp"
-        },
-    ]);
+const AdvancedOverview: React.FC = () => {
+    const [loading, setLoading] = useState(true);
+    const [stats, setStats] = useState({
+        totalPrompts: 0,
+        safe: 0,
+        suspicious: 0,
+        malicious: 0,
+        activeApps: 0,
+        alertTrend: [],
+        appAlerts: [],
+    });
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setChatbots((prev) =>
-                prev.map((bot) => {
-                    const newScore = Math.max(0, Math.min(100, bot.securityScore + (Math.random() * 8 - 4)));
-                    const newThreats = Math.max(0, bot.threatsFound + Math.floor(Math.random() * 3 - 1));
-                    let newThreatLevel: "Low" | "Medium" | "High" = "Low";
+        const timer = setTimeout(() => {
+            setStats({
+                totalPrompts: 1240,
+                safe: 900,
+                suspicious: 250,
+                malicious: 90,
+                activeApps: 12,
+                alertTrend: [
+                    { date: "Mon", alerts: 12 },
+                    { date: "Tue", alerts: 18 },
+                    { date: "Wed", alerts: 8 },
+                    { date: "Thu", alerts: 20 },
+                    { date: "Fri", alerts: 15 },
+                ],
+                appAlerts: [
+                    { app: "Chatbot A", alerts: 10 },
+                    { app: "RAG App B", alerts: 5 },
+                    { app: "Edge AI C", alerts: 8 },
+                ]
+            });
+            setLoading(false);
+        }, 1500);
 
-                    if (newScore < 40) newThreatLevel = "High";
-                    else if (newScore < 70) newThreatLevel = "Medium";
-
-                    return {
-                        ...bot,
-                        securityScore: newScore,
-                        threatsFound: newThreats,
-                        threatLevel: newThreatLevel,
-                    };
-                })
-            );
-        }, 3000);
-        return () => clearInterval(interval);
+        return () => clearTimeout(timer);
     }, []);
 
-    const totalThreats = chatbots.reduce((sum, bot) => sum + bot.threatsFound, 0);
-    const avgSecurityScore = Math.round(
-        chatbots.reduce((sum, bot) => sum + bot.securityScore, 0) / chatbots.length
+    const renderStatCard = (icon: JSX.Element, label: string, value: number, color?: string) => (
+        <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col gap-2 flex-1"
+        >
+            <div className="flex items-center gap-2">
+                {icon}
+                <span className="text-gray-500 text-sm">{label}</span>
+            </div>
+            <span className={`text-2xl font-bold ${color || "text-black"}`}>{value}</span>
+        </motion.div>
     );
 
-    const stats = [
-        {
-            label: "Total Chatbots",
-            value: chatbots.length,
-            icon: <BarChart className="w-6 h-6 text-gray-700" />,
-            bg: "bg-gray-100",
-            color: "text-black",
-        },
-        {
-            label: "Avg Security Score",
-            value: `${avgSecurityScore}%`,
-            icon: <Shield className="w-6 h-6 text-blue-600" />,
-            bg: "bg-blue-100",
-            color: "text-blue-600",
-        },
-        {
-            label: "Tests Passed",
-            value: chatbots.filter((c) => c.securityScore >= 70).length,
-            icon: <Check className="w-6 h-6 text-green-600" />,
-            bg: "bg-green-100",
-            color: "text-green-600",
-        },
-        {
-            label: "Total Threats",
-            value: totalThreats,
-            icon: <AlertTriangle className="w-6 h-6 text-red-600" />,
-            bg: "bg-red-100",
-            color: "text-red-600",
-        },
+    const pieData = [
+        { name: "Safe", value: stats.safe },
+        { name: "Suspicious", value: stats.suspicious },
+        { name: "Malicious", value: stats.malicious },
     ];
 
     return (
-        <div className="max-w-7xl mx-auto space-y-8">
-            <div>
-                <h2 className="text-4xl font-bold text-black mb-2">Security Overview</h2>
-                <p className="text-gray-500 text-lg">Real-time threat analysis and monitoring</p>
+        <div className="flex flex-col gap-6 w-full">
+
+            {/* Top Stats Row */}
+            <div className="flex flex-wrap gap-6">
+                {renderStatCard(<Shield className="w-6 h-6 text-gray-700" />, "Total Prompts", stats.totalPrompts)}
+                {renderStatCard(<CheckCircle className="w-6 h-6 text-green-500" />, "Safe Prompts", stats.safe, "text-green-500")}
+                {renderStatCard(<Shield className="w-6 h-6 text-yellow-500" />, "Suspicious Prompts", stats.suspicious, "text-yellow-500")}
+                {renderStatCard(<AlertTriangle className="w-6 h-6 text-red-500" />, "Malicious Prompts", stats.malicious, "text-red-500")}
+                {renderStatCard(<Bell className="w-6 h-6 text-gray-700" />, "Active Apps", stats.activeApps)}
             </div>
 
-            {/* Stats Grid */}
-            <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                {stats.map((stat) => (
-                    <div
-                        key={stat.label}
-                        className="bg-white p-6 rounded-3xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-200"
-                    >
-                        <div className="flex items-center justify-between mb-3">
-                            <div className={`w-12 h-12 ${stat.bg} rounded-2xl flex items-center justify-center`}>
-                                {stat.icon}
-                            </div>
-                        </div>
-                        <div className={`text-3xl font-bold ${stat.color} mb-1`}>{stat.value}</div>
-                        <span className="text-gray-500 font-medium text-sm">{stat.label}</span>
-                    </div>
-                ))}
-            </section>
+            {/* Charts */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-            {/* Forex-Style Live Security Chart */}
-            <section className="bg-white p-8 rounded-3xl shadow-sm border border-gray-200">
-                <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 bg-purple-100 rounded-2xl flex items-center justify-center">
-                        <Activity className="w-5 h-5 text-purple-600" />
-                    </div>
-                    <div>
-                        <h3 className="text-2xl font-bold text-black">Live Security Feed</h3>
-                        <p className="text-gray-500 text-sm">AI Chatbot Network - Real-Time Risk Pulse</p>
-                    </div>
+                {/* Donut / Pie chart */}
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 className="text-gray-800 font-semibold mb-4">Prompt Classification</h3>
+                    {loading ? <div className="h-64 bg-gray-100 rounded-xl animate-pulse" /> : (
+                        <ResponsiveContainer width="100%" height={250}>
+                            <PieChart>
+                                <Pie
+                                    data={pieData}
+                                    dataKey="value"
+                                    nameKey="name"
+                                    innerRadius={50}
+                                    outerRadius={80}
+                                    paddingAngle={3}
+                                    label
+                                >
+                                    {pieData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                    ))}
+                                </Pie>
+                                <Tooltip />
+                            </PieChart>
+                        </ResponsiveContainer>
+                    )}
                 </div>
 
-                <div className="overflow-x-auto scrollbar-hide">
-                    <div className="min-w-[800px] grid grid-cols-5 gap-4">
-                        {chatbots.map((bot) => {
-                            const isPositive = bot.securityScore >= 60;
-                            const change = (Math.random() * 4 - 2).toFixed(2);
-
-                            return (
-                                <div key={bot.name} className="bg-gray-50 p-4 rounded-2xl border border-gray-200 flex flex-col items-center justify-center shadow-sm">
-                                    <Image
-                                        src={bot.logoSrc}
-                                        alt={bot.name}
-                                        width={60}
-                                        height={60}
-                                        className="rounded-lg mb-2"
-                                    />
-                                    <h4 className="text-sm font-semibold text-black">{bot.name}</h4>
-                                    <span className="text-xs text-gray-500 mb-1">{bot.model}</span>
-                                    <div className={`flex items-center gap-1 text-sm font-semibold ${isPositive ? "text-green-600" : "text-red-600"}`}>
-                                        {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                                        {change}%
-                                    </div>
-                                    <div className="w-full h-2 mt-2 bg-gray-200 rounded-full overflow-hidden">
-                                        <div
-                                            className={`h-full transition-all duration-700 ease-out ${isPositive ? "bg-green-500" : "bg-red-500"}`}
-                                            style={{ width: `${bot.securityScore}%` }}
-                                        ></div>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
+                {/* Line Chart for Alert Trend */}
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 className="text-gray-800 font-semibold mb-4">Alerts Trend (Last 5 Days)</h3>
+                    {loading ? <div className="h-64 bg-gray-100 rounded-xl animate-pulse" /> : (
+                        <ResponsiveContainer width="100%" height={250}>
+                            <LineChart data={stats.alertTrend}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="date" />
+                                <YAxis />
+                                <Tooltip />
+                                <Line type="monotone" dataKey="alerts" stroke="#EF4444" strokeWidth={3} activeDot={{ r: 6 }} />
+                            </LineChart>
+                        </ResponsiveContainer>
+                    )}
                 </div>
-            </section>
+
+            </div>
+
+            {/* Bar Chart for Alerts per App */}
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h3 className="text-gray-800 font-semibold mb-4">Alerts per Application</h3>
+                {loading ? <div className="h-64 bg-gray-100 rounded-xl animate-pulse" /> : (
+                    <ResponsiveContainer width="100%" height={250}>
+                        <BarChart data={stats.appAlerts}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="app" />
+                            <YAxis />
+                            <Tooltip />
+                            <Legend />
+                            <Bar dataKey="alerts" fill="#EF4444" radius={[8, 8, 0, 0]} />
+                        </BarChart>
+                    </ResponsiveContainer>
+                )}
+            </div>
+
         </div>
     );
 };
 
-export default Overview;
+export default AdvancedOverview;

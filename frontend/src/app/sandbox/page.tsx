@@ -89,13 +89,14 @@ export default function GetStartedMultiStep() {
     return (
         <section className="w-full min-h-screen bg-white text-gray-900 flex flex-col items-center justify-center px-4 py-10">
             <motion.h1
-                initial={{ opacity: 0, y: -20 }}
+                initial={{ opacity: 0, y: -15 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 text-center text-gray-900"
+                transition={{ duration: 0.4 }}
+                className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4 text-center text-black"
             >
                 Create <span className="text-gray-700">Guardrail</span> Account
             </motion.h1>
+
 
             <div className="flex justify-center gap-2 mb-10">
                 {[1, 2, 3, 4].map(num => (
@@ -208,55 +209,69 @@ export default function GetStartedMultiStep() {
                     {step === 2 && (
                         <motion.div
                             key="step2"
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 20 }}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -20 }}
                             transition={{ duration: 0.4 }}
-                            className="flex flex-col gap-4"
+                            className="flex flex-col gap-4 bg-white p-5 rounded-2xl shadow-sm border border-gray-100 max-w-md mx-auto w-full"
                         >
-                            <textarea
-                                name="purpose"
-                                placeholder="Purpose of using Guardrail Sentinel"
-                                value={formData.purpose}
-                                onChange={handleChange}
-                                className="px-4 py-3 rounded-xl bg-white border border-gray-300 focus:ring-2 focus:ring-gray-700 outline-none h-24 resize-none transition"
-                                required
-                            />
-                            <input
-                                type="number"
-                                name="numUsers"
-                                placeholder="Number of users"
-                                value={formData.numUsers}
-                                onChange={handleChange}
-                                min={1}
-                                className="px-4 py-3 rounded-xl bg-white border border-gray-300 focus:ring-2 focus:ring-gray-700 outline-none transition"
-                                required
-                            />
+                            <h3 className="text-lg font-semibold text-black text-center mb-1">
+                                Setup Your Guardrail Sentinel
+                            </h3>
+
+                            <div className="flex flex-col gap-1">
+                                <span className="text-gray-800 font-medium text-sm">Purpose of Use</span>
+                                <select
+                                    name="purpose"
+                                    value={formData.purpose}
+                                    onChange={handleChange}
+                                    className="px-3 py-2 rounded-lg bg-gray-50 border border-gray-300 focus:ring-2 focus:ring-gray-800 outline-none transition w-full text-sm"
+                                    required
+                                >
+                                    <option value="">Select purpose</option>
+                                    <option value="Security Monitoring">Security Monitoring</option>
+                                    <option value="Data Guardrail">Data Guardrail</option>
+                                    <option value="Compliance Automation">Compliance Automation</option>
+                                    <option value="LLM Safety Layer">LLM Safety Layer</option>
+                                </select>
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <span className="text-gray-800 font-medium text-sm">Expected Users</span>
+                                <input
+                                    type="range"
+                                    name="numUsers"
+                                    min={1}
+                                    max={1000}
+                                    step={10}
+                                    value={formData.numUsers}
+                                    onChange={handleChange}
+                                    className="w-full accent-gray-800"
+                                />
+                                <span className="text-xs text-gray-600 text-right">≈ {formData.numUsers} users</span>
+                            </div>
+
                             <div className="flex flex-col gap-2">
-                                <span className="text-gray-700 font-semibold">Type of application:</span>
-                                <label className="flex items-center gap-2 text-gray-600">
-                                    <input
-                                        type="radio"
-                                        name="appType"
-                                        value="Chatbot"
-                                        checked={formData.appType === 'Chatbot'}
-                                        onChange={handleChange}
-                                    />
-                                    Chatbot
-                                </label>
-                                <label className="flex items-center gap-2 text-gray-600">
-                                    <input
-                                        type="radio"
-                                        name="appType"
-                                        value="RAG App"
-                                        checked={formData.appType === 'RAG App'}
-                                        onChange={handleChange}
-                                    />
-                                    RAG App
-                                </label>
+                                <span className="text-gray-800 font-medium text-sm">Application Type</span>
+                                <div className="grid grid-cols-2 gap-2">
+                                    {['Chatbot', 'RAG App', 'Agentic Workflow', 'Edge AI'].map((type) => (
+                                        <button
+                                            key={type}
+                                            type="button"
+                                            onClick={() => handleChange({ target: { name: 'appType', value: type } })}
+                                            className={`p-2.5 rounded-lg border text-xs font-medium transition ${formData.appType === type
+                                                    ? 'bg-gray-900 text-white border-gray-900'
+                                                    : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
+                                                }`}
+                                        >
+                                            {type}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                         </motion.div>
                     )}
+
 
                     {step === 3 && (
                         <motion.div
@@ -265,14 +280,14 @@ export default function GetStartedMultiStep() {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: 20 }}
                             transition={{ duration: 0.4 }}
-                            className="flex flex-col gap-3"
+                            className="flex flex-col gap-5 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm max-w-md mx-auto w-full"
                         >
-                            <h3 className="text-gray-800 font-bold text-lg">Review Your Information</h3>
-                            <p><strong>Name / Company:</strong> {formData.fullName}</p>
-                            <p><strong>Email:</strong> {formData.email}</p>
-                            <p><strong>Purpose:</strong> {formData.purpose}</p>
-                            <p><strong>Users:</strong> {formData.numUsers}</p>
-                            <p><strong>App Type:</strong> {formData.appType}</p>
+                            <h3 className="text-base font-semibold text-black text-center">Review Setup</h3>
+                            <div className="space-y-2 text-black text-sm">
+                                <p><strong>Purpose:</strong> {formData.purpose}</p>
+                                <p><strong>Users:</strong> {formData.numUsers}</p>
+                                <p><strong>App Type:</strong> {formData.appType}</p>
+                            </div>
                         </motion.div>
                     )}
 
@@ -282,12 +297,13 @@ export default function GetStartedMultiStep() {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.4 }}
-                            className="text-center text-green-600"
+                            className="flex flex-col items-center text-center bg-white p-6 rounded-2xl border border-gray-200 shadow-sm max-w-md mx-auto w-full"
                         >
-                            <h3 className="text-2xl font-bold mb-2">Secure Signup Complete</h3>
-                            <p>Your account is now protected with email verification.</p>
+                            <h3 className="text-xl font-semibold text-black mb-1">Setup Complete</h3>
+                            <p className="text-sm text-gray-800">Your Guardrail Sentinel is ready for deployment and verification.</p>
                         </motion.div>
                     )}
+
                 </AnimatePresence>
 
                 <div className="flex justify-between mt-6">
