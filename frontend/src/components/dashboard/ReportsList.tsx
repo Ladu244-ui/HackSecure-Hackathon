@@ -8,6 +8,7 @@ type Report = {
     size: number;
     created: number;
     download_url: string;
+    view_url: string;
 };
 
 export default function ReportsList() {
@@ -125,7 +126,7 @@ export default function ReportsList() {
 
                             <div className="flex items-center gap-2">
                                 <a
-                                    href={`http://localhost:8000${report.download_url}`}
+                                    href={`http://localhost:8000${report.view_url}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 transition"

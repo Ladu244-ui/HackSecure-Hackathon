@@ -40,7 +40,10 @@ export default function DeveloperTestPanel() {
         try {
             const response = await fetch("http://localhost:8000/audit", {
                 method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: apiKey || "" },
+                headers: { 
+                    "Content-Type": "application/json", 
+                    "x-api-key": apiKey || "" 
+                },
                 body: JSON.stringify({ chatbot_url: endpoint }),
             });
 

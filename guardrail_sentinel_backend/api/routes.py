@@ -133,3 +133,47 @@ def list_keys():
     List all API keys with metadata
     """
     return {"success": True, "keys": api_key_manager.list_keys()}
+
+@router.get("/download/{filename}")
+def download_report(filename: str):
+    """
+    Download a generated PDF report
+    """
+    file_path = f"reports/generated/{filename}"
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Report not found")
+    return FileResponse(file_path, media_type="application/pdf", filename=filename)
+
+@router.get("/view/{filename}")
+def view_report(filename: str):
+    """
+    View a generated PDF report in browser
+    """
+    file_path = f"reports/generated/{filename}"
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Report not found")
+    return FileResponse(file_path, media_type="application/pdf")
+
+@router.get("/reports")
+def list_reports():
+    """
+    List all generated reports
+    """
+    reports_dir = "reports/generated"
+    if not os.path.exists(reports_dir):
+        return {"success": True, "reports": []}
+    
+    reports = []
+    for filename in os.listdir(reports_dir):
+        if filename.endswith('.pdf'):
+            file_path = os.path.join(reports_dir, filename)
+            stat = os.stat(file_path)
+            reports.append({
+                "filename": filename,
+                "created": stat.st_ctime,
+                "size": stat.st_size,
+                "download_url": f"/download/{filename}",
+                "view_url": f"/view/{filename}"
+            })
+    
+    return {"success": True, "reports": sorted(reports, key=lambda x: x["created"], reverse=True)}
