@@ -38,7 +38,7 @@ export default function DeveloperTestPanel() {
         const start = new Date();
 
         try {
-            const response = await fetch("http://localhost:8000/audit", {
+            const response = await fetch("https://guardrail-sentinel-backend.onrender.com/audit", {
                 method: "POST",
                 headers: { 
                     "Content-Type": "application/json", 
@@ -53,7 +53,7 @@ export default function DeveloperTestPanel() {
 
             if (data.report?.download_url) {
                 const filename = data.report.file_path.split("/").pop();
-                const viewUrl = `http://localhost:8000/view/${filename}`;
+                const viewUrl = `https://guardrail-sentinel-backend.onrender.com/view/${filename}`;
                 setPdfUrl(viewUrl);
                 setPdfFilename(filename);
             }
@@ -254,7 +254,7 @@ export default function DeveloperTestPanel() {
                             </button>
                             <button
                                 onClick={async () => {
-                                    const downloadUrl = `http://localhost:8000/download/${pdfFilename}`;
+                                    const downloadUrl = `https://guardrail-sentinel-backend.onrender.com/${pdfFilename}`;
                                     const response = await fetch(downloadUrl);
                                     const blob = await response.blob();
                                     const url = window.URL.createObjectURL(blob);
