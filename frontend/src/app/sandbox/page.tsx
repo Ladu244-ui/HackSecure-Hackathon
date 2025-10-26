@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { Loader2, Mail, User, Lock, Facebook, Chrome } from 'lucide-react'
@@ -13,6 +13,7 @@ export default function GetStartedMultiStep() {
     const [otpSent, setOtpSent] = useState(false)
     const [otp, setOtp] = useState('')
     const [loading, setLoading] = useState(false)
+    const [twoFAEnabled, setTwoFAEnabled] = useState(false)
     const [formData, setFormData] = useState({
         fullName: '',
         email: '',
@@ -21,6 +22,18 @@ export default function GetStartedMultiStep() {
         numUsers: 1,
         appType: 'Chatbot'
     })
+
+    useEffect(() => {
+        if (!formData.email) return
+        const fetchStatus = async () => {
+            try {
+                const res = await fetch(`${BACKEND_URL}/user-status?email=${formData.email}`)
+                const data = await res.json()
+                if (res.ok) setTwoFAEnabled(data.twoFAEnabled)
+            } catch { }
+        }
+        fetchStatus()
+    }, [formData.email])
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value })
@@ -33,7 +46,7 @@ export default function GetStartedMultiStep() {
             const res = await fetch(`${BACKEND_URL}/request-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: formData.email })
+                body: JSON.stringify({ email: formData.email, purpose: 'signup' })
             })
             const data = await res.json()
             if (res.ok) {
@@ -69,6 +82,29 @@ export default function GetStartedMultiStep() {
         }
     }
 
+    const toggleTwoFA = async () => {
+        if (!twoFAEnabled) {
+            try {
+                const res = await fetch(`${BACKEND_URL}/request-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: formData.email, purpose: '2fa' })
+                })
+                const data = await res.json()
+                if (res.ok) alert('OTP sent to enable 2FA')
+            } catch { }
+        } else {
+            try {
+                const res = await fetch(`${BACKEND_URL}/disable-2fa`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: formData.email })
+                })
+                if (res.ok) setTwoFAEnabled(false)
+            } catch { }
+        }
+    }
+
     const nextStep = () => setStep(prev => Math.min(prev + 1, 4))
     const prevStep = () => setStep(prev => Math.max(prev - 1, 1))
 
@@ -79,7 +115,7 @@ export default function GetStartedMultiStep() {
             localStorage.setItem('token', 'fake-token')
             router.push('/dashboard')
             setLoading(false)
-        }, 2000)
+        }, 1500)
     }
 
     const handleSocialLogin = (provider: string) => {
@@ -96,7 +132,6 @@ export default function GetStartedMultiStep() {
             >
                 Create <span className="text-gray-700">Guardrail</span> Account
             </motion.h1>
-
 
             <div className="flex justify-center gap-2 mb-10">
                 {[1, 2, 3, 4].map(num => (
@@ -191,16 +226,14 @@ export default function GetStartedMultiStep() {
                                     onClick={() => handleSocialLogin('Google')}
                                     className="flex items-center gap-2 border border-gray-300 px-4 py-2 rounded-full hover:bg-gray-200 transition"
                                 >
-                                    <Chrome size={18} />
-                                    Google
+                                    <Chrome size={18} /> Google
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => handleSocialLogin('Facebook')}
                                     className="flex items-center gap-2 border border-gray-300 px-4 py-2 rounded-full hover:bg-gray-200 transition"
                                 >
-                                    <Facebook size={18} />
-                                    Facebook
+                                    <Facebook size={18} /> Facebook
                                 </button>
                             </div>
                         </motion.div>
@@ -260,8 +293,8 @@ export default function GetStartedMultiStep() {
                                             type="button"
                                             onClick={() => handleChange({ target: { name: 'appType', value: type } })}
                                             className={`p-2.5 rounded-lg border text-xs font-medium transition ${formData.appType === type
-                                                    ? 'bg-gray-900 text-white border-gray-900'
-                                                    : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
+                                                ? 'bg-gray-900 text-white border-gray-900'
+                                                : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
                                                 }`}
                                         >
                                             {type}
@@ -271,7 +304,6 @@ export default function GetStartedMultiStep() {
                             </div>
                         </motion.div>
                     )}
-
 
                     {step === 3 && (
                         <motion.div
@@ -287,7 +319,15 @@ export default function GetStartedMultiStep() {
                                 <p><strong>Purpose:</strong> {formData.purpose}</p>
                                 <p><strong>Users:</strong> {formData.numUsers}</p>
                                 <p><strong>App Type:</strong> {formData.appType}</p>
+                                <p><strong>Two-Factor Enabled:</strong> {twoFAEnabled ? 'Yes' : 'No'}</p>
                             </div>
+                            <button
+                                type="button"
+                                onClick={toggleTwoFA}
+                                className="rounded-full px-6 py-2 bg-gray-900 text-white hover:bg-gray-700 transition w-full mt-2"
+                            >
+                                {twoFAEnabled ? 'Disable 2FA' : 'Enable 2FA'}
+                            </button>
                         </motion.div>
                     )}
 
