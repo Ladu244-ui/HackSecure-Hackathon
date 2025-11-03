@@ -288,8 +288,8 @@ importers:
         specifier: ^0.178.0
         version: 0.178.0
       three-globe:
-        specifier: ^2.43.0
-        version: 2.44.1(three@0.178.0)
+        specifier: ^2.45.0
+        version: 2.45.0(three@0.178.0)
       vaul:
         specifier: ^1.1.2
         version: 1.1.2(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -5092,8 +5092,8 @@ packages:
     peerDependencies:
       three: '>=0.72.0'
 
-  three-globe@2.44.1:
-    resolution: {integrity: sha512-v0Q4tgEulvKyjj5P73v9/cH/3CjhStgHhSsoK7owj9ktaf56DiZC+oITi7x8pB3zAmUJlLJjj8I1BOCzzk9RNg==}
+  three-globe@2.45.0:
+    resolution: {integrity: sha512-Ur6BVkezvmHnvsEg8fbq6gIscSZtknSQMWwDRbiJ95o6OSDjDbGTc4oO6nP7mOM9aAA3YrF7YZyOwSkP4T56QA==}
     engines: {node: '>=12'}
     peerDependencies:
       three: '>=0.154'
@@ -5103,8 +5103,8 @@ packages:
     peerDependencies:
       three: '>= 0.159.0'
 
-  three-slippy-map-globe@1.0.3:
-    resolution: {integrity: sha512-Y9WCA/tTL8yH8FHVSXVQss/P0V36utTNhuixzFPj0Bs0SXxO+Vui133oAQmMpx4BLXYZpWZwcqHM2i3MfFlYWw==}
+  three-slippy-map-globe@1.0.4:
+    resolution: {integrity: sha512-am8A4PP38AfTdrhXBDucwPRHLTbBl93yhpjIs56K1TLs9VuUWzg68oim4Dibs9QC1riXbj5SoBp/okA1VN9eYg==}
     engines: {node: '>=12'}
     peerDependencies:
       three: '>=0.154'
@@ -10289,7 +10289,7 @@ snapshots:
       earcut: 3.0.2
       three: 0.178.0
 
-  three-globe@2.44.1(three@0.178.0):
+  three-globe@2.45.0(three@0.178.0):
     dependencies:
       '@tweenjs/tween.js': 25.0.0
       accessor-fn: 1.5.3
@@ -10307,14 +10307,14 @@ snapshots:
       three: 0.178.0
       three-conic-polygon-geometry: 2.1.2(three@0.178.0)
       three-geojson-geometry: 2.1.1(three@0.178.0)
-      three-slippy-map-globe: 1.0.3(three@0.178.0)
+      three-slippy-map-globe: 1.0.4(three@0.178.0)
       tinycolor2: 1.6.0
 
   three-mesh-bvh@0.8.3(three@0.178.0):
     dependencies:
       three: 0.178.0
 
-  three-slippy-map-globe@1.0.3(three@0.178.0):
+  three-slippy-map-globe@1.0.4(three@0.178.0):
     dependencies:
       d3-geo: 3.1.1
       d3-octree: 1.1.0
